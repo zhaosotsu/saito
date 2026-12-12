@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>私信 | zhaosotsu.com</title>
+  <link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+
+  <style>.hidden{display:none}</style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: [
+        '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial',
+        '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"微软雅黑"',
+        '"Noto Sans CJK SC"', 'Meiryo', 'system-ui', 'sans-serif'
+      ] } } }
+    };
+  </script>
+</head>
+
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+  <!-- ★ id="msg-head"：messages.js 用它的实测高度算整屏高度（手机上是整屏布局），别删 -->
+  <header id="msg-head" class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
+      <a href="/" class="text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 no-underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+      </a>
+      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替 / 切换主题">
+          <span id="themeIcon" class="hidden"></span>
+          <span class="dark:hidden">ライト</span>
+          <span class="hidden dark:inline">ダーク</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="msg-root" class="max-w-5xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-24 flex-grow w-full">
+    <p class="text-center text-xs font-mono text-gray-400 dark:text-gray-600 py-20">加载中…</p>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/assets/js/theme.js?v=20261116a"></script>
+  <script src="/assets/js/track.js"></script>
+  <script src="/assets/js/profile.js"></script>
+  <script src="/assets/js/account.js"></script>
+  <script src="/assets/js/moderation.js"></script>
+  <!-- ★ 2026-11-07：和 /user 一样，这里以前也漏了 footer.js，页脚是空的 -->
+  <script src="/assets/js/footer.js"></script>
+  <script src="/assets/js/messages.js"></script>
+</body>
+</html>

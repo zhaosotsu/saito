@@ -1,0 +1,379 @@
+/* ===== 活动页样式（/awards、/xmas 共用）—— 2026-12-12 =====
+   语言跟 banner.css / .pc-card 同一套：
+     · 白 #fff / 深 #191919，描边 #e8eaed / #262626，圆角 16–18，极轻投影
+     · 强调色只有一支蓝 #3b82f6；圣诞活动那一页换成红 #dc2626（跟首考版面同一支红）
+     · 小字一律等宽 9.5–10.5px + 大字距；动效 cubic-bezier(.22,1,.36,1)
+     · 不用高饱和渐变、不用彩色大色块，只留极淡的色晕
+   作用域：两页的 <article class="act"> 内部，外加页面级 #act-page 的少量底色。 */
+
+#act-page, #act-page * { box-sizing: border-box; }
+
+/* ---------- 纸面（有墙纸时 appearance.css 的 main > article 会接管，这里是无墙纸时的兜底） ---------- */
+#act-page .act {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e8eaed;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px -48px rgba(38, 25, 12, .45);
+  padding: clamp(18px, 4vw, 32px);
+}
+.dark #act-page .act { background: #191919; border-color: #262626; }
+
+/* ---------- 抬头 ---------- */
+#act-page .act-kick {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 9.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .14em; text-transform: uppercase; color: #9ca3af;
+}
+.dark #act-page .act-kick { color: #6b7280; }
+#act-page .act-yr {
+  flex-shrink: 0; font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  padding: 1px 6px; border-radius: 5px;
+  background: rgba(59, 130, 246, .1); color: #2563eb;
+}
+.dark #act-page .act-yr { background: rgba(96, 165, 250, .15); color: #93c5fd; }
+#act-page .act-yr.red { background: rgba(239, 68, 68, .1); color: #dc2626; }
+.dark #act-page .act-yr.red { background: rgba(248, 113, 113, .15); color: #fca5a5; }
+
+#act-page .act-h1 {
+  margin: 6px 0 0; font-size: 27px; font-weight: 700; line-height: 1.3;
+  letter-spacing: -.014em; color: #111827;
+}
+.dark #act-page .act-h1 { color: #f3f4f6; }
+#act-page .act-lede {
+  margin: 8px 0 0; font-size: 13px; line-height: 1.75; color: #6b7280; max-width: 40em;
+}
+.dark #act-page .act-lede { color: #9ca3af; }
+#act-page .act-lede b { font-weight: 600; color: #374151; }
+.dark #act-page .act-lede b { color: #d1d5db; }
+
+/* 抬头下面那排统计：等宽小字，用中点分隔 */
+#act-page .act-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+  margin-top: 12px; font-size: 10px; font-family: ui-monospace, monospace;
+  letter-spacing: .06em; color: #a0a7b1;
+}
+.dark #act-page .act-meta { color: #6b7280; }
+#act-page .act-meta i { font-style: normal; color: #d5d9df; }
+.dark #act-page .act-meta i { color: #3a3f45; }
+
+/* 抬头右侧的极淡色晕（跟横幅 .hb-slide::after 一个做法） */
+#act-page .act-hero { position: relative; padding-bottom: 16px; }
+#act-page .act-hero::after {
+  content: ''; position: absolute; right: -46px; top: -58px; width: 230px; height: 230px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(59, 130, 246, .085), transparent 68%);
+}
+#act-page .act-hero.red::after { background: radial-gradient(circle, rgba(239, 68, 68, .075), transparent 68%); }
+.dark #act-page .act-hero::after { background: radial-gradient(circle, rgba(96, 165, 250, .11), transparent 68%); }
+.dark #act-page .act-hero.red::after { background: radial-gradient(circle, rgba(248, 113, 113, .1), transparent 68%); }
+#act-page .act-hero > * { position: relative; z-index: 1; }
+
+/* ---------- 区块 ---------- */
+#act-page .act-sec { margin-top: 26px; }
+#act-page .act-sech {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding-left: 10px; border-left: 2px solid #3b82f6; margin-bottom: 10px;
+}
+#act-page .act-sech.red { border-left-color: #dc2626; }
+#act-page .act-sech .cn { font-size: 13px; font-weight: 700; color: #374151; }
+.dark #act-page .act-sech .cn { color: #d1d5db; }
+#act-page .act-sech .en {
+  font-size: 9px; font-family: ui-monospace, monospace; letter-spacing: .12em;
+  text-transform: uppercase; color: #a0a7b1;
+}
+.dark #act-page .act-sech .en { color: #6b7280; }
+#act-page .act-sech .n { margin-left: auto; font-size: 9.5px; font-family: ui-monospace, monospace; color: #b6bcc5; }
+.dark #act-page .act-sech .n { color: #525b66; }
+
+/* ---------- 通用卡 ---------- */
+#act-page .act-card {
+  border: 1px solid #e8eaed; border-radius: 14px; background: #fff;
+  padding: 14px 15px; transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.dark #act-page .act-card { background: #1a1a1a; border-color: #262626; }
+
+/* ---------- 按钮 ---------- */
+#act-page .act-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 13px; border: 0; border-radius: 9px; cursor: pointer;
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  background: #3b82f6; color: #fff; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(59, 130, 246, .32);
+  transition: background .18s, transform .16s, border-color .18s, color .18s;
+}
+#act-page .act-btn:hover { background: #2563eb; }
+#act-page .act-btn:active { transform: scale(.975); }
+#act-page .act-btn.ghost {
+  background: transparent; color: #6b7280; border: 1px solid #e8eaed; box-shadow: none;
+}
+.dark #act-page .act-btn.ghost { color: #9ca3af; border-color: #2a2a2a; }
+#act-page .act-btn.ghost:hover { color: #2563eb; border-color: #bfdbfe; background: rgba(59, 130, 246, .05); }
+.dark #act-page .act-btn.ghost:hover { color: #93c5fd; border-color: #1e3a8a; background: rgba(96, 165, 250, .08); }
+#act-page .act-btn.red { background: #dc2626; box-shadow: 0 1px 2px rgba(220, 38, 38, .3); }
+#act-page .act-btn.red:hover { background: #b91c1c; }
+#act-page .act-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+/* ============================================================
+   /awards —— 年度博文評選
+   ============================================================ */
+
+/* 年度之選（大卡） */
+#act-page .aw-top {
+  position: relative; overflow: hidden;
+  border: 1px solid #e8eaed; border-radius: 16px; background: #fff;
+  padding: 18px 18px 16px;
+}
+.dark #act-page .aw-top { background: #1a1a1a; border-color: #262626; }
+#act-page .aw-top::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(102deg, rgba(59, 130, 246, .08), rgba(59, 130, 246, .012) 46%, transparent 68%);
+}
+.dark #act-page .aw-top::before {
+  background: linear-gradient(102deg, rgba(96, 165, 250, .13), rgba(96, 165, 250, .025) 46%, transparent 68%);
+}
+#act-page .aw-top > * { position: relative; z-index: 1; }
+#act-page .aw-sash {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700; letter-spacing: .12em; font-family: ui-monospace, monospace;
+  padding: 2px 7px; border-radius: 5px;
+  background: #3b82f6; color: #fff;
+}
+#act-page .aw-top h2 { margin: 8px 0 0; font-size: 23px; font-weight: 700; line-height: 1.35; color: #111827; }
+.dark #act-page .aw-top h2 { color: #f3f4f6; }
+#act-page .aw-top h2 a { color: inherit; text-decoration: none; }
+#act-page .aw-top h2 a:hover { color: #2563eb; }
+.dark #act-page .aw-top h2 a:hover { color: #93c5fd; }
+#act-page .aw-quote {
+  margin: 9px 0 0; font-size: 12.5px; line-height: 1.8; color: #4b5563;
+  padding-left: 11px; border-left: 2px solid rgba(59, 130, 246, .35);
+}
+.dark #act-page .aw-quote { color: #9ca3af; border-left-color: rgba(96, 165, 250, .35); }
+
+/* 作者行 + 数据 */
+#act-page .aw-by {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px;
+  font-size: 10px; font-family: ui-monospace, monospace; color: #a0a7b1; letter-spacing: .04em;
+}
+.dark #act-page .aw-by { color: #6b7280; }
+#act-page .aw-by b { font-weight: 600; color: #374151; font-family: inherit; letter-spacing: 0; }
+.dark #act-page .aw-by b { color: #d1d5db; }
+#act-page .aw-nums { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+#act-page .aw-num {
+  display: inline-flex; align-items: baseline; gap: 3px;
+  padding: 2px 7px; border-radius: 6px; border: 1px solid #eef0f3; background: #f8f9fb;
+  font-family: ui-monospace, monospace; font-size: 9.5px; color: #6b7280;
+}
+.dark #act-page .aw-num { background: #151515; border-color: #242424; color: #9ca3af; }
+#act-page .aw-num b { font-weight: 700; font-size: 10.5px; color: #374151; }
+.dark #act-page .aw-num b { color: #e5e7eb; }
+#act-page .aw-num i { font-style: normal; font-size: 8px; color: #b6bcc5; letter-spacing: .06em; }
+.dark #act-page .aw-num i { color: #525b66; }
+
+/* 分区下面的一句备注（比如「年度之選也出自本區，區獎順延」） */
+#act-page .aw-anote {
+  margin: -4px 0 9px 12px; font-size: 10px; line-height: 1.65; color: #b6bcc5;
+}
+.dark #act-page .aw-anote { color: #525b66; }
+
+/* 分区里的获奖卡 */
+#act-page .aw-win {
+  position: relative; border: 1px solid #e8eaed; border-radius: 14px; background: #fff;
+  padding: 14px 15px;
+}
+.dark #act-page .aw-win { background: #1a1a1a; border-color: #262626; }
+#act-page .aw-win h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.45; color: #111827; }
+.dark #act-page .aw-win h3 { color: #f3f4f6; }
+#act-page .aw-win h3 a { color: inherit; text-decoration: none; }
+#act-page .aw-win h3 a:hover { color: #2563eb; }
+.dark #act-page .aw-win h3 a:hover { color: #93c5fd; }
+#act-page .aw-win .aw-quote { margin-top: 7px; font-size: 12px; }
+
+/* 評審推薦：标题一行（右上角小字数据），推荐语另起一行 */
+#act-page .aw-row {
+  display: block; padding: 9px 2px 9px 12px; text-decoration: none;
+  border-bottom: 1px dashed #eef0f3;
+}
+.dark #act-page .aw-row { border-bottom-color: #242424; }
+#act-page .aw-row:last-child { border-bottom: 0; }
+#act-page .aw-row:hover .aw-rt { color: #2563eb; }
+.dark #act-page .aw-row:hover .aw-rt { color: #93c5fd; }
+#act-page .aw-rt {
+  font-size: 12.5px; font-weight: 600; color: #374151;
+  transition: color .16s;
+}
+.dark #act-page .aw-rt { color: #d1d5db; }
+#act-page .aw-rs {
+  display: block; margin-top: 3px;
+  font-size: 10.5px; line-height: 1.7; color: #9ca3af;
+}
+.dark #act-page .aw-rs { color: #6b7280; }
+#act-page .aw-rv {
+  float: right; margin-left: 10px;
+  font-family: ui-monospace, monospace; font-size: 9.5px; color: #b6bcc5;
+}
+.dark #act-page .aw-rv { color: #525b66; }
+
+/* 特別獎：两列小卡 */
+#act-page .aw-sp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+#act-page .aw-spc { border: 1px solid #e8eaed; border-radius: 12px; background: #fff; padding: 12px 13px; }
+.dark #act-page .aw-spc { background: #1a1a1a; border-color: #262626; }
+#act-page .aw-spn {
+  font-size: 9px; font-family: ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase;
+  color: #2563eb;
+}
+.dark #act-page .aw-spn { color: #93c5fd; }
+#act-page .aw-spt { display: block; margin-top: 5px; font-size: 13px; font-weight: 600; color: #111827; text-decoration: none; line-height: 1.5; }
+.dark #act-page .aw-spt { color: #f3f4f6; }
+#act-page .aw-spt:hover { color: #2563eb; }
+.dark #act-page .aw-spt:hover { color: #93c5fd; }
+#act-page .aw-spd { margin: 4px 0 0; font-size: 10.5px; line-height: 1.65; color: #9ca3af; }
+.dark #act-page .aw-spd { color: #6b7280; }
+
+/* 評選說明 */
+#act-page .aw-method { display: flex; flex-direction: column; gap: 6px; }
+#act-page .aw-mrow {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px;
+  font-size: 11px; line-height: 1.7; color: #6b7280;
+}
+.dark #act-page .aw-mrow { color: #9ca3af; }
+#act-page .aw-mrow b {
+  font-family: ui-monospace, monospace; font-size: 9px; font-weight: 600; letter-spacing: .08em;
+  color: #2563eb; padding-top: 2px;
+}
+.dark #act-page .aw-mrow b { color: #93c5fd; }
+
+/* 页尾两个入口 */
+#act-page .act-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f2f4; }
+.dark #act-page .act-foot { border-top-color: #242424; }
+
+/* ============================================================
+   /xmas —— クリスマス·感謝感激と未来
+   ============================================================ */
+
+/* 三个主题词 */
+#act-page .xm-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
+#act-page .xm-tc {
+  border: 1px solid #e8eaed; border-radius: 12px; background: #fff; padding: 11px 12px;
+}
+.dark #act-page .xm-tc { background: #1a1a1a; border-color: #262626; }
+#act-page .xm-tw {
+  font-size: 13px; font-weight: 700; color: #111827; letter-spacing: .02em;
+}
+.dark #act-page .xm-tw { color: #f3f4f6; }
+#act-page .xm-tw span {
+  font-size: 8.5px; font-family: ui-monospace, monospace; letter-spacing: .12em;
+  color: #dc2626; margin-left: 5px;
+}
+.dark #act-page .xm-tw span { color: #f87171; }
+#act-page .xm-td { margin: 3px 0 0; font-size: 10px; line-height: 1.6; color: #9ca3af; }
+.dark #act-page .xm-td { color: #6b7280; }
+
+/* 状态条（倒數 / 今天就是平安夜 / 已结束） */
+#act-page .xm-state {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+  padding: 9px 12px; border-radius: 10px;
+  border: 1px solid #eef0f3; background: #f8f9fb;
+  font-size: 10.5px; font-family: ui-monospace, monospace; color: #6b7280; letter-spacing: .02em;
+}
+.dark #act-page .xm-state { background: #151515; border-color: #242424; color: #9ca3af; }
+#act-page .xm-state.on {
+  border-color: #fecaca; background: rgba(239, 68, 68, .05); color: #b91c1c;
+}
+.dark #act-page .xm-state.on { border-color: #7f1d1d; background: rgba(248, 113, 113, .08); color: #fca5a5; }
+#act-page .xm-dot { width: 5px; height: 5px; border-radius: 50%; background: #d5d9df; flex-shrink: 0; }
+#act-page .xm-state.on .xm-dot { background: #dc2626; }
+#act-page .xm-state b { font-weight: 700; }
+
+/* 表单 */
+#act-page .xm-form { border: 1px solid #e8eaed; border-radius: 14px; background: #fff; padding: 14px; }
+.dark #act-page .xm-form { background: #1a1a1a; border-color: #262626; }
+#act-page .xm-lab {
+  display: block; font-size: 9px; font-family: ui-monospace, monospace; letter-spacing: .1em;
+  color: #9ca3af; margin-bottom: 4px;
+}
+#act-page .xm-input, #act-page .xm-ta {
+  display: block; width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 9px;
+  padding: 9px 11px; font-size: 13px; color: #111827; outline: 0; font-family: inherit;
+  transition: border-color .18s, background .18s;
+}
+.dark #act-page .xm-input, .dark #act-page .xm-ta { background: #141414; border-color: #262626; color: #e5e7eb; }
+#act-page .xm-input:focus, #act-page .xm-ta:focus { border-color: #dc2626; background: #fff; }
+.dark #act-page .xm-input:focus, .dark #act-page .xm-ta:focus { background: #181818; }
+#act-page .xm-ta { min-height: 96px; resize: vertical; line-height: 1.8; font-size: 16px; }
+#act-page .xm-row { display: flex; align-items: flex-end; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+#act-page .xm-count {
+  margin-left: auto; font-size: 9.5px; font-family: ui-monospace, monospace; color: #b6bcc5;
+}
+.dark #act-page .xm-count { color: #525b66; }
+#act-page .xm-count.over { color: #dc2626; }
+.dark #act-page .xm-count.over { color: #f87171; }
+
+/* 图案选择 */
+#act-page .xm-moods { display: flex; gap: 5px; flex-wrap: wrap; }
+#act-page .xm-mood {
+  width: 30px; height: 30px; padding: 0; border-radius: 9px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #e8eaed; background: #f8f9fb; color: #b6bcc5;
+  transition: color .16s, border-color .16s, background .16s, transform .16s;
+}
+.dark #act-page .xm-mood { background: #151515; border-color: #262626; color: #525b66; }
+#act-page .xm-mood:hover { color: #dc2626; border-color: #fecaca; }
+#act-page .xm-mood.on { color: #dc2626; border-color: #fca5a5; background: rgba(239, 68, 68, .07); }
+.dark #act-page .xm-mood.on { color: #f87171; border-color: #7f1d1d; background: rgba(248, 113, 113, .1); }
+#act-page .xm-mood svg { width: 15px; height: 15px; }
+
+#act-page .xm-msg { margin: 9px 0 0; font-size: 11px; line-height: 1.6; min-height: 16px; color: #6b7280; }
+#act-page .xm-msg.err { color: #dc2626; }
+.dark #act-page .xm-msg.err { color: #f87171; }
+#act-page .xm-msg.ok { color: #059669; }
+.dark #act-page .xm-msg.ok { color: #34d399; }
+#act-page .xm-hint { margin: 8px 0 0; font-size: 9.5px; line-height: 1.7; color: #b6bcc5; }
+.dark #act-page .xm-hint { color: #525b66; }
+
+/* 期许墙 */
+#act-page .xm-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+#act-page .xm-card {
+  position: relative; border: 1px solid #e8eaed; border-radius: 13px; background: #fff;
+  padding: 12px 13px 11px; display: flex; flex-direction: column; gap: 7px;
+}
+.dark #act-page .xm-card { background: #1a1a1a; border-color: #262626; }
+#act-page .xm-card::after {
+  content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 2px;
+  background: rgba(239, 68, 68, .22);
+}
+#act-page .xm-cw { font-size: 12.5px; line-height: 1.8; color: #374151; word-break: break-word; white-space: pre-wrap; }
+.dark #act-page .xm-cw { color: #d1d5db; }
+#act-page .xm-cf { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+#act-page .xm-cn { font-size: 10.5px; font-weight: 600; color: #6b7280; }
+.dark #act-page .xm-cn { color: #9ca3af; }
+#act-page .xm-ct { font-size: 9px; font-family: ui-monospace, monospace; color: #c3c8cf; margin-left: auto; }
+.dark #act-page .xm-ct { color: #4b5563; }
+#act-page .xm-cm { color: #dc2626; display: inline-flex; }
+.dark #act-page .xm-cm { color: #f87171; }
+#act-page .xm-cm svg { width: 12px; height: 12px; }
+#act-page .xm-empty {
+  grid-column: 1 / -1; text-align: center; padding: 26px 10px;
+  font-size: 11px; font-family: ui-monospace, monospace; color: #b6bcc5;
+}
+.dark #act-page .xm-empty { color: #525b66; }
+
+/* 新写下的那条：轻轻亮一下 */
+@keyframes xmIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#act-page .xm-card.fresh { animation: xmIn .34s cubic-bezier(.22, 1, .36, 1) both; border-color: #fca5a5; }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 640px) {
+  #act-page .act-h1 { font-size: 22px; }
+  #act-page .aw-top h2 { font-size: 19px; }
+  #act-page .aw-sp { grid-template-columns: 1fr; }
+  #act-page .xm-wall { grid-template-columns: 1fr; }
+  #act-page .xm-trio { grid-template-columns: 1fr; }
+  #act-page .aw-nums { margin-left: 0; }
+  #act-page .xm-ta { font-size: 16px; }  /* ≥16px：iOS 聚焦不缩放 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #act-page .xm-card.fresh { animation: none; }
+  #act-page * { transition: none !important; }
+}

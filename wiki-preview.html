@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>百科预览 · Perfume | zhaosotsu.com</title>
+<link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/wiki.css?v=20261112d">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--wk-bg); color: var(--wk-text); font-family: "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .pv-sitebar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 18px;
+    background: #111; color: #e5e7eb;
+    font-size: 11px; font-family: ui-monospace, monospace;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .pv-sitebar a { color: #93c5fd; text-decoration: none; }
+  .pv-sitebar a:hover { text-decoration: underline; }
+  .pv-sitebar .pv-dot { width: 8px; height: 8px; border-radius: 50%; background: #eb9776; }
+  .pv-sitebar .pv-sp { flex: 1; }
+  .pv-sitebar .pv-tag { padding: 2px 7px; border-radius: 4px; background: rgba(235,151,118,.16); color: #f3c3ad; }
+  @media (max-width: 560px) {
+    .pv-sitebar { overflow-x: auto; scrollbar-width: none; font-size: 10px; gap: 8px; }
+    .pv-sitebar::-webkit-scrollbar { display: none; }
+    .pv-sitebar .pv-tag, .pv-sitebar .pv-name { display: none; }
+  }
+  .wiki-shell { padding-top: 10px; }
+  .pv-nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .pv-nav a {
+    padding: 4px 10px; border-radius: 6px; font-size: 12.5px;
+    color: var(--wk-dim); text-decoration: none;
+  }
+  .pv-nav a:hover { color: var(--wk-text); background: color-mix(in srgb, var(--wk-text) 6%, transparent); }
+  .pv-nav a.on { color: var(--wk-link); font-weight: 600; }
+  .pv-actions { padding: 10px; display: grid; gap: 7px; }
+  .pv-actions button, .pv-actions a {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 32px; padding: 0 10px;
+    border: 1px solid var(--wk-line); border-radius: 7px;
+    background: var(--wk-paper); color: var(--wk-dim);
+    font-size: 12px; font-family: inherit; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+  }
+  .pv-actions button:hover, .pv-actions a:hover { border-color: var(--wk-link); color: var(--wk-link); }
+  .pv-actions .pv-primary { background: var(--wk-link); border-color: var(--wk-link); color: #fff; }
+  .pv-actions .pv-primary:hover { color: #fff; filter: brightness(1.06); }
+  .pv-actions .pv-primary:disabled { opacity: .55; cursor: default; filter: none; }
+  .pv-note { margin: 2px 2px 0; font-size: 10.5px; line-height: 1.7; color: var(--wk-faint); }
+  .pv-msg { margin: 0 2px; font-size: 11px; line-height: 1.7; }
+  .pv-msg.ok { color: #16a34a; }
+  .pv-msg.err { color: #dc2626; }
+  .pv-msg.wait { color: #d97706; }
+  .pv-srclink { display: inline-block; margin-top: 8px; font-size: 10.5px; color: var(--wk-faint); }
+  .pv-toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: .22s; background: rgba(20,22,26,.94); color: #fff; font-size: 12px; padding: 9px 16px; border-radius: 999px; z-index: 50; }
+  .pv-toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .pv-loading { padding: 40px 10px; text-align: center; color: var(--wk-faint); font-size: 12px; }
+  .pv-notice { margin: 0 0 14px; padding: 9px 12px; border: 1px solid color-mix(in srgb, #d97706 35%, transparent); border-radius: 6px; background: color-mix(in srgb, #d97706 9%, transparent); color: #b45309; font-size: 11.5px; line-height: 1.75; }
+  .dark .pv-notice { color: #fbbf24; }
+</style>
+</head>
+<body class="wiki-page">
+<div class="pv-sitebar">
+  <span class="pv-dot"></span>
+  <b>zhaosotsu.com</b>
+  <span class="pv-tag">百科预览</span>
+  <span class="pv-name" id="pv-name">Perfume（パフューム）</span>
+  <span class="pv-sp"></span>
+  <a id="pv-back" href="/blog/177">返回 /blog/177</a>
+  <a href="/blog?tag=%E7%99%BE%E7%A7%91">百科专区</a>
+</div>
+
+<main class="wiki-shell">
+  <div class="wiki-topbar">
+    <a class="wiki-brand" href="/blog?tag=%E7%99%BE%E7%A7%91">
+      <img class="wiki-brand-avatar" src="/assets/img/wiki-mascot.jpg" alt="" width="26" height="26">
+      <span class="wiki-brand-text"><b>百科</b></span>
+    </a>
+    <form class="wiki-search" action="/blog" method="get" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" placeholder="搜索百科条目…" aria-label="搜索百科条目">
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="pv-nav" aria-label="预览操作">
+      <a class="on" href="#top">预览</a>
+      <a id="pv-edit" href="/blog?edit=177&wiki=1">编辑</a>
+      <a id="pv-live" href="/blog/177">正式条目</a>
+    </nav>
+  </div>
+
+  <div class="wiki-grid">
+    <aside class="wk-rail" id="pv-rail" aria-label="条目目录"></aside>
+
+    <div class="wiki-main">
+      <header class="wiki-head">
+        <h1 id="pv-title">Perfume（パフューム）</h1>
+        <div class="wiki-subtitle">Hankike 百科 · 自由整理的站内条目</div>
+        <div class="wiki-meta" id="pv-meta">
+          <span>预览模式</span><span class="dot">·</span><span>载入中…</span>
+          <a class="wiki-badge" href="/blog?tag=%E7%99%BE%E7%A7%91">百科</a>
+        </div>
+      </header>
+
+      <div class="pv-notice" id="pv-notice">
+        这是 <code>content/wiki/&lt;slug&gt;.wiki</code> 的渲染预览。确认排版无误后，点下面「保存」写入站内正文；
+        需要已登录且已认证的账号。保存会覆盖当前正文，旧版本可在文章页的「编辑历史」里找回。
+        <br>要看别的条目：在网址后面加 <code>?slug=179</code>。
+      </div>
+
+      <div class="pv-actions">
+        <button type="button" id="pv-save" class="pv-primary" disabled>保存到 /blog/177</button>
+        <button type="button" id="pv-copy">复制 wikitext</button>
+        <a id="pv-dl" href="/content/wiki/177.wiki" download="177.wiki">下载 .wiki 源码</a>
+        <p class="pv-msg wait" id="pv-auth">正在检查登录状态…</p>
+        <p class="pv-note" id="pv-srcnote">源码文件：content/wiki/177.wiki；元数据：content/wiki/177.json。</p>
+      </div>
+
+      <div id="pv-facts" hidden></div>
+
+      <div id="pv-body" class="wiki-body"><div class="pv-loading">正在载入 wikitext…</div></div>
+      <div id="pv-cats" class="wiki-cats" hidden></div>
+      <div class="wiki-license">
+        <div class="wiki-lastmod" id="pv-lastmod"><span>预览</span></div>
+        <p>除非另有声明，本条目文字采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 许可协议。</p>
+        <p class="wiki-disclaimer">
+          <b>版式来源：</b>本站百科的阅读版式参考
+          <a href="https://www.wikiwand.com/" target="_blank" rel="noopener">WikiWand</a>，
+          条目组织方式参考
+          <a href="https://zh.moegirl.org.cn/" target="_blank" rel="noopener">萌娘百科（Moegirlpedia）</a>，
+          仅作排版参考，与二者及其运营方、贡献者没有隶属、合作或授权关系。
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="pv-toast" id="pv-toast"></div>
+
+<script type="module">
+import { renderWiki, renderToc, escapeHtml } from '/assets/js/wiki-parser.js';
+
+/* 想看哪条就 ?slug=xxx；默认 177 */
+const SLUG = (new URLSearchParams(location.search).get('slug') || '177').replace(/[^0-9A-Za-z_-]/g, '');
+const META_URL = '/content/wiki/' + SLUG + '.json';
+const SRC_URL = '/content/wiki/' + SLUG + '.wiki';
+let META = null;
+let SOURCE = '';
+let RENDERED = null;
+
+/* 站内链接跟着当前 slug 走（以前全写死 177） */
+function wireLinks() {
+  const slug = String(META.slug || SLUG);
+  const enc = encodeURIComponent(slug);
+  const btn = $('pv-save');
+  if (btn) btn.textContent = '保存到 /blog/' + slug;
+  $('pv-name').textContent = META.title || slug;
+  const back = $('pv-back');
+  back.href = '/blog/' + enc;
+  back.textContent = '返回 /blog/' + slug;
+  $('pv-edit').href = '/blog?edit=' + enc + '&wiki=1';
+  $('pv-live').href = '/blog/' + enc;
+  const dl = $('pv-dl');
+  dl.href = '/content/wiki/' + enc + '.wiki';
+  dl.download = slug + '.wiki';
+  $('pv-srcnote').textContent = '源码文件：content/wiki/' + slug + '.wiki；元数据：content/wiki/' + slug + '.json。';
+}
+
+const $ = (id) => document.getElementById(id);
+
+function toast(text) {
+  const el = $('pv-toast');
+  el.textContent = text;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+function authMsg(text, kind) {
+  const el = $('pv-auth');
+  el.textContent = text;
+  el.className = 'pv-msg ' + (kind || '');
+}
+
+async function load() {
+  const [metaRes, srcRes] = await Promise.all([fetch(META_URL, { cache: 'no-store' }), fetch(SRC_URL, { cache: 'no-store' })]);
+  if (!metaRes.ok || !srcRes.ok) throw new Error('预览文件读取失败（HTTP ' + metaRes.status + ' / ' + srcRes.status + '）');
+  META = await metaRes.json();
+  SOURCE = await srcRes.text();
+
+  document.title = META.title + ' · 百科预览 | zhaosotsu.com';
+  $('pv-title').textContent = META.title;
+  wireLinks();
+  const metaEl = $('pv-meta');
+  metaEl.innerHTML = '<span>预览模式</span><span class="dot">·</span><span>' + escapeHtml(META.date || '') +
+    '</span><span class="dot">·</span><span>NO ' + escapeHtml(String(META.no || '')) + '</span>' +
+    '<span class="dot">·</span><span>' + escapeHtml((META.tags || []).join(' / ')) + '</span>' +
+    '<a class="wiki-badge" href="/blog?tag=%E7%99%BE%E7%A7%91">百科</a>';
+
+  RENDERED = renderWiki(SOURCE, { slug: META.slug, title: META.title, tags: META.tags });
+  $('pv-body').innerHTML = RENDERED.html;
+  $('pv-rail').innerHTML = RENDERED.toc.length
+    ? '<nav class="wiki-toc" aria-label="目录">' + renderToc(RENDERED.toc) + '</nav>'
+    : '';
+
+  /* 快速信息：预览页默认展开，方便核对信息栏排版 */
+  if (RENDERED.infobox && $('pv-facts')) {
+    const facts = $('pv-facts');
+    facts.hidden = false;
+    facts.innerHTML = '<details class="wk-facts" open><summary><span class="wk-facts-t">快速信息</span>' +
+      '<span class="wk-facts-p">预览模式</span>' +
+      '<svg class="wk-facts-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</summary><div class="wk-facts-body"><div class="wiki-rail-infobox">' + RENDERED.infobox + '</div></div></details>';
+  }
+
+  if (RENDERED.categories.length) {
+    const cats = $('pv-cats');
+    cats.hidden = false;
+    cats.innerHTML = '<b>分类：</b>' + RENDERED.categories.map(c =>
+      '<span class="wiki-cat">' + escapeHtml(c) + '</span>').join('');
+  }
+  $('pv-lastmod').innerHTML = '<span>预览于 ' + new Date().toLocaleString('zh-CN', { hour12: false }) +
+    '</span><span class="dot">·</span><span>' + SOURCE.replace(/\s/g, '').length + ' 字</span>' +
+    '<span class="dot">·</span><span>' + RENDERED.toc.length + ' 节</span>' +
+    '<span class="dot">·</span><span>' + RENDERED.refs.length + ' 脚注</span>';
+
+  wireToc();
+  await checkAuth();
+}
+
+function wireToc() {
+  const toc = document.querySelector('.wiki-toc');
+  if (!toc) return;
+  const toggle = toc.querySelector('.wiki-toc-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      toc.classList.toggle('is-collapsed');
+      toggle.textContent = toc.classList.contains('is-collapsed') ? '[展开]' : '[收起]';
+    });
+  }
+  const links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+  const heads = links.map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  const paint = () => {
+    const y = window.scrollY + 140;
+    let idx = 0;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top + window.scrollY <= y) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === idx));
+  };
+  window.addEventListener('scroll', paint, { passive: true });
+  paint();
+}
+
+async function checkAuth() {
+  try {
+    const r = await fetch('/api/auth?action=me', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.loggedIn && d.verified) {
+      authMsg('已登录：' + (d.nick || d.name || d.uid || '') + '，可以保存。', 'ok');
+      $('pv-save').disabled = false;
+    } else if (d && d.loggedIn) {
+      authMsg('已登录但账号未认证，无法保存。', 'err');
+    } else {
+      authMsg('未登录。请先登录并认证后再保存。', 'wait');
+    }
+  } catch (e) {
+    authMsg('登录状态检查失败：' + e.message, 'err');
+  }
+}
+
+async function save(ack) {
+  if (!META || !SOURCE) return;
+  const btn = $('pv-save');
+  btn.disabled = true;
+  btn.textContent = ack ? '确认后保存…' : '保存中…';
+  try {
+    const r = await fetch('/api/blog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'edit',
+        slug: META.slug,
+        title: META.title,
+        desc: META.desc,
+        tags: META.tags,
+        author: META.author,
+        content: SOURCE,
+        hp: '',
+        loadTime: Date.now() - 5000,
+        ack: ack ? '1' : ''
+      })
+    });
+    const d = await r.json();
+    if (d && d.needAck) {
+      const ok = window.confirm('正文命中敏感词：' + (d.hits || []).join('、') + '\n仍要保存吗？');
+      btn.disabled = false;
+      btn.textContent = '保存到 /blog/' + (META.slug || SLUG);
+      if (ok) return save(true);
+      authMsg('已取消保存。', 'wait');
+      return;
+    }
+    if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
+    authMsg('保存成功，正在打开文章…', 'ok');
+    toast('已保存');
+    setTimeout(() => { location.href = '/blog/' + encodeURIComponent(META.slug); }, 700);
+  } catch (e) {
+    authMsg('保存失败：' + e.message, 'err');
+    btn.disabled = false;
+    btn.textContent = '保存到 /blog/' + (META.slug || SLUG);
+  }
+}
+
+$('pv-save').addEventListener('click', () => save(false));
+$('pv-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(SOURCE);
+    toast('wikitext 已复制');
+  } catch (e) {
+    prompt('复制这段源码：', SOURCE);
+  }
+});
+
+load().catch(e => {
+  $('pv-body').innerHTML = '<div class="pv-loading" style="color:#dc2626">预览载入失败：' + escapeHtml(e.message) + '</div>';
+  authMsg('预览载入失败：' + e.message, 'err');
+});
+
+</script>
+</body>
+</html>

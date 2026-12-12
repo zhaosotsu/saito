@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>クリスマス · 感謝感激と未来 | zhaosotsu.com</title>
+    <meta name="description" content="平安夜與聖誕節，寫下對 2027 的期許。寫完就會貼在期許牆上。">
+    <link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial',
+                '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans CJK SC"',
+                '"Source Han Sans SC"', 'Meiryo', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
+    <!-- 活动页样式（/awards 共用同一份） -->
+    <link rel="stylesheet" href="/assets/css/activity.css?v=20261212a">
+</head>
+<body id="act-page" class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+    <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+            <a href="/" class="text-base sm:text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="/awards" class="text-[11px] font-mono text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">年度評選</a>
+                <a href="/blog" class="text-[11px] font-mono text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">ブログ / Blog</a>
+                <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替 / 切换主题">
+                    <span id="themeIcon" class="hidden"></span>
+                    <span class="dark:hidden">ライト</span>
+                    <span class="hidden dark:inline">ダーク</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-32 pb-24 flex-grow w-full">
+        <article class="act">
+
+            <!-- ① 抬头 -->
+            <div class="act-hero red">
+                <div class="act-kick"><span class="act-yr red">2026</span>クリスマス・感謝感激と未来</div>
+                <h1 class="act-h1">寫下你對 2027 的期許</h1>
+                <p class="act-lede">
+                    平安夜與聖誕節，把一整年想說卻沒說出口的感謝寫下來，再補一句對 <b>2027</b> 的期許。
+                    送出去之後，它就貼在下面的期許牆上——會一直留在這裡，等明年這個時候你回來看。
+                </p>
+                <div class="act-meta">
+                    <span>12.24 平安夜</span><i>·</i>
+                    <span>12.25 聖誕節</span><i>·</i>
+                    <span>200 字以內</span><i>·</i>
+                    <span>留下暱稱或匿名</span>
+                </div>
+            </div>
+
+            <!-- ② 三个主题词 -->
+            <div class="xm-trio">
+                <div class="xm-tc">
+                    <div class="xm-tw">感謝<span>THANKS</span></div>
+                    <p class="xm-td">先寫給某個人：謝謝他／她在 2026 年做過的一件小事。</p>
+                </div>
+                <div class="xm-tc">
+                    <div class="xm-tw">感激<span>GRATEFUL</span></div>
+                    <p class="xm-td">也可以寫給自己：今年撐過去的那些時刻，值得記一筆。</p>
+                </div>
+                <div class="xm-tc">
+                    <div class="xm-tw">未來<span>FUTURE</span></div>
+                    <p class="xm-td">然後寫 2027：想做成的事、想去的地方、想變成的人。</p>
+                </div>
+            </div>
+
+            <!-- ③ 今天是不是那两天（assets/js/xmas-page.js 填） -->
+            <div class="xm-state" id="xm-state">
+                <span class="xm-dot"></span>
+                <span id="xm-state-t">正在對時…</span>
+            </div>
+
+            <!-- ④ 写期许 -->
+            <div class="act-sec">
+                <div class="act-sech red">
+                    <span class="cn">寫一張</span><span class="en">WRITE</span>
+                    <span class="n">不公開你的 IP</span>
+                </div>
+
+                <form class="xm-form" id="xm-form" autocomplete="off" novalidate>
+                    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
+                        <div>
+                            <label class="xm-lab" for="xm-name">暱稱 / NICKNAME（留空即匿名）</label>
+                            <input class="xm-input" id="xm-name" maxlength="16" placeholder="比如：阿部、路過的貓、匿名">
+                        </div>
+                        <div>
+                            <label class="xm-lab" for="xm-text">期許 / WISH</label>
+                            <textarea class="xm-ta" id="xm-text" maxlength="200" placeholder="謝謝某個人今年…… 2027 年我想……"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="xm-row">
+                        <div>
+                            <span class="xm-lab">貼個圖案 / ICON</span>
+                            <div class="xm-moods" id="xm-moods" role="group" aria-label="选择图案"></div>
+                        </div>
+                        <span class="xm-count" id="xm-count">0 / 200</span>
+                    </div>
+
+                    <!-- 蜜罐：真人看不到，机器人会填 -->
+                    <input type="text" id="xm-hp" tabindex="-1" autocomplete="off" aria-hidden="true"
+                           style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;">
+
+                    <p class="xm-msg" id="xm-msg"></p>
+
+                    <div class="xm-row">
+                        <button type="submit" class="act-btn red" id="xm-send">貼上期許牆</button>
+                        <span class="xm-hint" style="margin:0">同一個 IP 每小時最多 5 條</span>
+                    </div>
+                    <p class="xm-hint">請不要留電話、地址等個人資訊；寫出去的內容會一直公開展示。</p>
+                </form>
+            </div>
+
+            <!-- ⑤ 期许墙 -->
+            <div class="act-sec">
+                <div class="act-sech red">
+                    <span class="cn">期許牆</span><span class="en">WALL</span>
+                    <span class="n" id="xm-total"></span>
+                </div>
+                <div class="xm-wall" id="xm-wall">
+                    <div class="xm-empty">正在取回期許…</div>
+                </div>
+                <div style="text-align:center;margin-top:12px">
+                    <button type="button" class="act-btn ghost" id="xm-more" style="display:none">載入更早的期許</button>
+                </div>
+            </div>
+
+            <div class="act-foot">
+                <a class="act-btn" href="/awards">看 2026 年度博文評選 →</a>
+                <a class="act-btn ghost" href="/blog">回博客</a>
+            </div>
+
+        </article>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/assets/js/theme.js?v=20261116a"></script>
+    <script src="/assets/js/xmas-page.js?v=20261212a"></script>
+    <script src="/assets/js/footer.js"></script>
+</body>
+</html>

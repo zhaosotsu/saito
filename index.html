@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>コールドスリープ中 | zhaosotsu.com</title>
+	<!-- 微信 / 社交分享预览 -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zhaosotsu.com/">
+    <meta property="og:title" content="コールドスリープ中 | zhaosotsu.com">
+    <meta property="og:description" content="とても大事なキミの思いは無駄にならない">
+    <meta property="og:image" content="https://zhaosotsu.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="./gemini-svg.svg" type="image/svg+xml">
+    <!-- PWA 清单（Android 壳 / 「添加到主屏幕」都读它） -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+
+    <!-- 抢在 Tailwind 之前把 hidden 关掉，防止闪现（跟 blog 页一致） -->
+    <style>.hidden{display:none}</style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial',
+                               '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"微软雅黑"',
+                               '"Noto Sans CJK SC"', '"Source Han Sans SC"', 'Meiryo', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 事件日历（月块 / 時間線 / 卡片 / 列表 / 筛选栏） -->
+    <link rel="stylesheet" href="/assets/css/calendar-views.css">
+    <!-- 首页外壳（导航 / 北京时间 / 百科书架 / 知识卡 / 私密解锁 / 传送门 / 看板娘） -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+<script>
+/* 首页专属：站点设置接管 title / 描述 / OG 标题（分享卡片用）。
+   其它页面由全站注入的 /assets/js/site-meta.js 补齐 robots / keywords / 统计代码，
+   而且只补「页面自己没写」的字段，不会覆盖各页自己的值。
+   ★ 统计代码不在这里注入：用 innerHTML 塞进 DOM 的 <script> 永远不会执行
+     （原来这里就是这么写的，等于统计代码一直没生效），已交给 site-meta.js 用
+     Range.createContextualFragment 处理。 */
+(function(){
+  function setMeta(name,content){ if(!content) return; var m=document.querySelector('meta[name="'+name+'"]'); if(!m){ m=document.createElement('meta'); m.name=name; document.head.appendChild(m); } m.content=content; }
+  function setProp(prop,content){ if(!content) return; var m=document.querySelector('meta[property="'+prop+'"]'); if(!m){ m=document.createElement('meta'); m.setAttribute('property',prop); document.head.appendChild(m); } m.content=content; }
+  fetch('/api/site').then(function(r){return r.json()}).then(function(s){
+    if(!s || !s.name) return;
+    document.title = s.ogtitle ? (s.ogtitle+' · zhaosotsu.com') : (s.name+' · zhaosotsu.com');
+    setMeta('description', s.desc);
+    setMeta('keywords', s.keywords);
+    setMeta('robots', s.robots);
+    setProp('og:title', s.ogtitle || s.name);
+    setProp('og:description', s.ogdesc || s.desc);
+    setProp('og:site_name', s.name);
+  }).catch(function(){});
+})();
+</script>
+
+</head>
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+    <!-- ============================ 知识卡（百科） ============================ -->
+    <div id="wiki-modal" role="dialog" aria-modal="true" aria-labelledby="wiki-keyword-display">
+        <div class="absolute inset-0" onclick="closeWikiModal()"></div>
+        <div class="wk-modal" id="wiki-modal-content">
+            <div class="wk-modal-head">
+                <div class="min-w-0">
+                    <div class="wk-modal-kicker">知識卡 / ENTRY</div>
+                    <h3 id="wiki-keyword-display" class="wk-modal-title">—</h3>
+                </div>
+                <button class="wk-close" onclick="closeWikiModal()" aria-label="关闭">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="wk-modal-body">
+                <!-- 站内条目（wiki.js 找到就填，找不到显示整理中的提示） -->
+                <div id="wiki-site-entry" class="wk-entry">
+                    <div class="wk-entry-lab">站內條目 / WIKI</div>
+                    <div class="wk-entry-title">正在翻百科專區…</div>
+                </div>
+
+                <!-- 站外兜底：站内没有条目时才主要显示 -->
+                <div class="wk-ext">
+                    <div class="wk-ext-lab">站外參考 / SOURCE</div>
+                    <div class="wk-ext-links">
+                        <a id="link-baidu" target="_blank" rel="noopener" class="wk-ext-link">百度百科</a>
+                        <a id="link-wiki" target="_blank" rel="noopener" class="wk-ext-link">维基百科</a>
+                    </div>
+                </div>
+
+                <a id="wiki-zone-link" href="/blog?tag=%E7%99%BE%E7%A7%91" class="wk-zone">
+                    <span>去百科專區看全部條目</span><span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================ 顶栏 ============================ -->
+    <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
+            <div class="flex items-center justify-between w-full md:w-auto gap-3 min-w-0">
+                <a href="/" class="text-base sm:text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+                </a>
+                <nav class="hm-nav" id="site-nav" aria-label="主导航">
+                    <a href="/" class="on" aria-current="page">首页</a>
+                    <a href="/blog">博客</a>
+                    <a href="/blog?tag=%E7%99%BE%E7%A7%91">百科</a>
+                    <a href="/kashi">KASHI</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-3 w-full min-w-0 md:w-auto">
+                <div class="relative w-full min-w-0 md:w-64">
+                    <input type="text" id="searchInput" placeholder="サーチしてね…"
+                           class="w-full bg-gray-100 dark:bg-[#1e1e1e] border border-gray-300 dark:border-gray-700 rounded-full px-4 py-1.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-200">
+                </div>
+                <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替 / 切换主题">
+                    <span id="themeIcon" class="hidden"></span>
+                    <span class="dark:hidden">ライト</span>
+                    <span class="hidden dark:inline">ダーク</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="filterState" class="fs">
+            <div class="fs-inner">
+                <div class="fs-row">
+                    <span class="fs-label">已筛选</span>
+                    <span id="fs-pills" class="fs-pills"></span>
+                    <button type="button" onclick="clearTagFilter()" class="fs-clear">清除全部</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================ 主体 ============================ -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-24 flex-grow space-y-8 sm:space-y-10 w-full">
+
+        <!-- ① 北京时间 + 双倒计时（beijing-time.js 渲染） -->
+        <div id="beijing-time"></div>
+
+        <!-- ② 百科专区：站内条目书架（替代站外百科导链） -->
+        <section class="hm-sec" aria-labelledby="wiki-shelf-title">
+            <div class="hm-sec-head">
+                <h2 id="wiki-shelf-title" class="hm-eyebrow">百科專區 / WIKI</h2>
+                <a class="hm-more" href="/blog?tag=%E7%99%BE%E7%A7%91">全部條目 →</a>
+            </div>
+            <div id="wiki-shelf" class="hm-shelf">
+                <div class="wk-skeleton" aria-hidden="true">
+                    <span class="wk-sk-line"></span>
+                    <span class="wk-sk-line"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ③ 纪念日打卡（最近几个纪念日；checkin.js 渲染） -->
+        <section class="hm-sec" id="memorial-section" aria-labelledby="memorial-title">
+            <div class="hm-sec-head">
+                <h2 id="memorial-title" class="hm-eyebrow">紀念日打卡 / CHECK-IN</h2>
+                <span class="hm-count">最近的紀念日 · 一天一次</span>
+            </div>
+            <div id="memorial-list" class="mem-list">
+                <div class="mem-empty">正在找最近的紀念日…</div>
+            </div>
+        </section>
+
+        <!-- ④ 事件年表（月序从当前月起：11 → 12 → 1 … 10） -->
+        <section class="hm-sec" id="calendar-section" aria-labelledby="calendar-title">
+            <div class="hm-sec-head">
+                <h2 id="calendar-title" class="hm-eyebrow">事件年表 / CALENDAR</h2>
+                <div class="hm-head-tools">
+                    <span id="event-count" class="hm-count"></span>
+                    <div id="view-seg" class="view-seg" role="tablist" aria-label="视图切换">
+                        <button type="button" class="vs-btn on" data-v="month" role="tab" onclick="window.switchView('month')">月历</button>
+                        <button type="button" class="vs-btn" data-v="timeline" role="tab" onclick="window.switchView('timeline')">時間線</button>
+                        <button type="button" class="vs-btn" data-v="card" role="tab" onclick="window.switchView('card')">卡片</button>
+                        <button type="button" class="vs-btn" data-v="list" role="tab" onclick="window.switchView('list')">列表</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="notion-loading" class="text-center py-10 text-xs font-mono text-gray-400 dark:text-gray-500">
+                <span class="inline-block animate-bounce mr-2">▶</span>Loading Calendar…
+            </div>
+
+            <div id="calendar-flow"></div>
+
+            <div id="no-results" class="hidden text-center py-12 text-gray-400 dark:text-gray-500 font-mono text-sm">
+                知らないほうがいいのかもね / 还是不知道为好捏
+            </div>
+        </section>
+
+        <!-- ⑤ 私密事件解锁 -->
+        <section id="authSection">
+            <div class="hm-auth-main">
+                <div class="hm-auth-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="hm-auth-title">KUKITE规制中事件</div>
+                    <div class="hm-auth-sub">PASSWORD 要验证哦</div>
+                </div>
+            </div>
+            <div class="hm-auth-form">
+                <input type="password" id="authInput" autocomplete="off" placeholder="请输入通行密钥以解锁">
+                <button type="button" id="vault-btn" class="hm-auth-btn" onclick="unlockVault()">验证</button>
+            </div>
+        </section>
+
+        <!-- ⑥ 传送门 -->
+        <section class="hm-sec" aria-labelledby="portals-title">
+            <div class="hm-sec-head">
+                <h2 id="portals-title" class="hm-eyebrow">傳送門 / PORTALS</h2>
+            </div>
+            <div id="portals-container">
+                <span class="hm-count">Loading portals…</span>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+<!-- 外部 JS 模块（按依赖顺序加载） -->
+<script src="assets/js/config.js"></script>
+<script src="assets/js/theme.js?v=20261116a"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/home-motion.js"></script>
+<script src="assets/js/wiki.js"></script>
+<script src="assets/js/calendar.js"></script>
+<script src="assets/js/calendar-views.js"></script>
+<script src="assets/js/checkin.js"></script>
+<script src="assets/js/vault.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/teleport.js"></script>
+<!-- 首考 / 高考倒计时的唯一配置：博客首页横幅读的也是这份（assets/js/exam-cd.js） -->
+<script src="assets/js/exam-cd.js"></script>
+<script src="assets/js/beijing-time.js"></script>
+<script src="assets/js/footer.js"></script>
+
+</body>
+</html>

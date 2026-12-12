@@ -1,0 +1,396 @@
+/* ===== appearance.css —— 站内外观：墙纸 + 可读性 =====
+   2026-11-16：撤掉液态玻璃。这里只负责：
+     1) 墙纸背景与暗色遮罩
+     2) 正文纸张（避免文字直接压在墙纸上）
+     3) 账号菜单里的外观面板（不透明、无 backdrop-filter） */
+
+html[data-wr-wall] {
+  --wr-ui-wall: none;
+  --wr-ui-pos: center;
+  --wr-ui-accent: #2563eb;
+  --wr-ui-accent-soft: rgba(37, 99, 235, .10);
+  --wr-paper: #fffdf9;
+  --wr-paper-line: rgba(78, 54, 34, .12);
+}
+
+html[data-wr-wall="dog"] {
+  --wr-ui-wall: url("/assets/img/write/bg-dog.jpg");
+  --wr-ui-pos: 62% center;
+  --wr-ui-accent: #b97a52;
+  --wr-ui-accent-soft: rgba(185, 122, 82, .13);
+}
+html[data-wr-wall="chii"] {
+  --wr-ui-wall: url("/assets/img/write/bg-chiikawa.jpg");
+  --wr-ui-pos: center 42%;
+  --wr-ui-accent: #d9785f;
+  --wr-ui-accent-soft: rgba(217, 120, 95, .13);
+}
+html[data-wr-wall="sanrio"] {
+  --wr-ui-wall: url("/assets/img/write/bg-sanrio.jpg");
+  --wr-ui-pos: center 36%;
+  --wr-ui-accent: #d86f9c;
+  --wr-ui-accent-soft: rgba(216, 111, 156, .13);
+}
+html[data-wr-wall="perfume"] {
+  --wr-ui-wall: url("/assets/img/write/bg-perfume.jpg");
+  --wr-ui-pos: 68% center;
+  --wr-ui-accent: #8b5cf6;
+  --wr-ui-accent-soft: rgba(139, 92, 246, .13);
+}
+html[data-wr-wall="media-dawn"] {
+  --wr-ui-wall: url("/assets/img/wall/media-dawn.jpg");
+  --wr-ui-pos: center 54%;
+  --wr-ui-accent: #c98b73;
+  --wr-ui-accent-soft: rgba(201, 139, 115, .13);
+}
+html[data-wr-wall="media-blue"] {
+  --wr-ui-wall: url("/assets/img/wall/media-blue.jpg");
+  --wr-ui-pos: center 50%;
+  --wr-ui-accent: #4d7fc7;
+  --wr-ui-accent-soft: rgba(77, 127, 199, .14);
+}
+html[data-wr-wall="media-dongzhi"] {
+  --wr-ui-wall: url("/assets/img/wall/media-dongzhi.jpg");
+  --wr-ui-pos: center 56%;
+  --wr-ui-accent: #b5743d;
+  --wr-ui-accent-soft: rgba(181, 116, 61, .14);
+}
+html[data-wr-wall="media-lotus"] {
+  --wr-ui-wall: url("/assets/img/wall/media-lotus.jpg");
+  --wr-ui-pos: center 46%;
+  --wr-ui-accent: #a95f87;
+  --wr-ui-accent-soft: rgba(169, 95, 135, .14);
+}
+
+html.dark[data-wr-wall] {
+  --wr-paper: #191715;
+  --wr-paper-line: rgba(255, 255, 255, .10);
+}
+
+/* ---------- 墙纸：只做背景，不挡内容 ---------- */
+html[data-wr-wall]:not([data-wr-wall="none"]) {
+  background: #f7f2e9;
+}
+html.dark[data-wr-wall]:not([data-wr-wall="none"]) {
+  background: #15110d;
+}
+html[data-wr-wall]:not([data-wr-wall="none"]) body {
+  background: transparent !important;
+  isolation: isolate;
+}
+html[data-wr-wall]:not([data-wr-wall="none"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255, 253, 249, .70), rgba(255, 253, 249, .82)),
+    var(--wr-ui-wall);
+  background-size: cover, cover;
+  background-position: center, var(--wr-ui-pos);
+  background-repeat: no-repeat, no-repeat;
+}
+html.dark[data-wr-wall]:not([data-wr-wall="none"]) body::before {
+  background-image:
+    linear-gradient(180deg, rgba(12, 9, 6, .64), rgba(12, 9, 6, .78)),
+    var(--wr-ui-wall);
+}
+
+/* ---------- 内容页纸张：列表 / 歌词 / 关于等没有文章容器的页面 ---------- */
+html[data-wr-wall]:not([data-wr-wall="none"]) body:not(.wiki-page) main:not(:has(#beijing-time)):not(:has(> article)) {
+  border: 1px solid var(--wr-paper-line);
+  border-radius: 18px;
+  background: var(--wr-paper);
+  box-shadow: 0 20px 60px -48px rgba(38, 25, 12, .45);
+}
+
+/* ---------- 博客列表页（/blog）：纸也要露出上沿 ----------
+   2026-12-12：列表页的纸就是 main 自己，而 main 从 y=0 开始 —— 纸的上沿
+   整块被 fixed 页头压住，页头下面直接是一整片白，横幅又悬在这片白中间，
+   看着像渲染坏了（用户原话「像是有 bug」）。详情页没这问题：它的纸是
+   main > article，从内容处开始，圆角是露出来的。
+   这里把纸的上沿挪到内容上方一点，让墙纸从页头下沿铺到纸边，圆角 + 描边露出来；
+   纸内再留 18px，横幅就不会贴着纸的上沿。
+   ★ margin-top + padding-top 之和仍然等于原来的 pt-32(128px)：内容纵向位置一像素不动，
+     只换「页头留白」和「纸内留白」的分配。页头高度：桌面 ≈60px、窄屏 ≈98px，都不压字。
+   ★ 只认「第一个孩子是横幅」的页面，别的列表页（/kashi、/about 等）不受影响。 */
+html[data-wr-wall]:not([data-wr-wall="none"]) body:not(.wiki-page) main:not(:has(#beijing-time)):not(:has(> article)):has(> #blog-banner) {
+  margin-top: 110px;
+  padding-top: 18px;
+}
+@media (max-width: 767px) {
+  html[data-wr-wall]:not([data-wr-wall="none"]) body:not(.wiki-page) main:not(:has(#beijing-time)):not(:has(> article)):has(> #blog-banner) {
+    margin-top: 116px;   /* 窄屏页头更高，纸再往下让一点；合计仍是 128px */
+    padding-top: 12px;
+  }
+}
+
+/* ---------- 正文纸张：整篇文章（含作者行、投票、评论）共用一张纸 ---------- */
+html[data-wr-wall]:not([data-wr-wall="none"]) body:not(.wiki-page) main > article {
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--wr-paper-line);
+  border-radius: 16px;
+  background: var(--wr-paper);
+  box-shadow: 0 20px 60px -48px rgba(38, 25, 12, .45);
+}
+
+/* ---------- 百科页：正文列 + 左侧目录各一张纸 ---------- */
+html[data-wr-wall]:not([data-wr-wall="none"]) body.wiki-page .wiki-main {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--wr-paper-line);
+  border-radius: 16px;
+  background: var(--wr-paper);
+  box-shadow: 0 20px 60px -48px rgba(38, 25, 12, .45);
+}
+html[data-wr-wall]:not([data-wr-wall="none"]) body.wiki-page .wiki-toc {
+  padding: 14px;
+  border: 1px solid var(--wr-paper-line);
+  border-radius: 14px;
+  background: var(--wr-paper);
+}
+html.dark[data-wr-wall]:not([data-wr-wall="none"]) body.wiki-page .wiki-main,
+html.dark[data-wr-wall]:not([data-wr-wall="none"]) body.wiki-page .wiki-toc {
+  box-shadow: 0 24px 70px -44px rgba(0, 0, 0, .9);
+}
+
+/* ---------- 外观面板 ---------- */
+html.wr-ap-lock,
+html.wr-ap-lock body {
+  overflow: hidden;
+}
+
+.wr-ap-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 76px 18px 18px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, visibility .18s;
+}
+.wr-ap-layer.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.wr-ap-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, .22);
+}
+.wr-ap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(368px, 100%);
+  max-height: calc(100vh - 98px);
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 26px 80px -24px rgba(15, 23, 42, .34);
+  transform: translateY(-6px) scale(.985);
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+}
+.wr-ap-layer.open .wr-ap { transform: none; }
+html.dark .wr-ap {
+  border-color: #2d2d2d;
+  background: #1b1b1b;
+  color: #f3f4f6;
+  box-shadow: 0 30px 90px -20px rgba(0, 0, 0, .8);
+}
+
+.wr-ap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 12px;
+}
+.wr-ap-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.wr-ap-head p {
+  margin: 3px 0 0;
+  font: 500 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .16em;
+  color: #9ca3af;
+}
+html.dark .wr-ap-head p { color: #8b8b8b; }
+.wr-ap-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wr-ap-x:hover { background: #f3f4f6; color: #111827; }
+html.dark .wr-ap-x { color: #9ca3af; }
+html.dark .wr-ap-x:hover { background: #262626; color: #fff; }
+
+.wr-ap-body {
+  padding: 0 18px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wr-ap-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+}
+.wr-ap-label em {
+  font: 500 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .12em;
+  color: #9ca3af;
+  font-style: normal;
+}
+html.dark .wr-ap-label { color: #e5e7eb; }
+html.dark .wr-ap-label em { color: #8b8b8b; }
+
+.wr-ap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wr-ap-wall {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s, background .16s, transform .12s;
+}
+html.dark .wr-ap-wall {
+  border-color: #2d2d2d;
+  background: #232323;
+}
+.wr-ap-wall:hover { border-color: #c7d2fe; background: #f5f7ff; }
+html.dark .wr-ap-wall:hover { border-color: #3f3f46; background: #2a2a2a; }
+.wr-ap-wall:active { transform: scale(.985); }
+.wr-ap-wall.on {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+html.dark .wr-ap-wall.on {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, .12);
+}
+.wr-ap-wall i {
+  display: block;
+  height: 70px;
+  border-radius: 8px;
+  background-color: #e5e7eb;
+  background-size: cover;
+  background-position: center;
+}
+html.dark .wr-ap-wall i { background-color: #2d2d2d; }
+.wr-ap-wall.classic i {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(236, 230, 220, .72)),
+    repeating-linear-gradient(45deg, rgba(127, 100, 70, .08) 0 8px, transparent 8px 16px);
+}
+html.dark .wr-ap-wall.classic i {
+  background-image:
+    linear-gradient(135deg, rgba(70, 60, 50, .92), rgba(30, 26, 22, .92)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 8px, transparent 8px 16px);
+}
+.wr-ap-wall span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px 3px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.wr-ap-wall span em {
+  font: 500 8.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-style: normal;
+  color: #9ca3af;
+}
+.wr-ap-note {
+  margin: 12px 1px 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+html.dark .wr-ap-note { color: #9ca3af; }
+
+.wr-ap-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid #f0f0f0;
+}
+html.dark .wr-ap-foot { border-top-color: #2a2a2a; }
+.wr-ap-reset {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #374151;
+  font: 600 11px/1 inherit;
+  cursor: pointer;
+}
+.wr-ap-reset:hover { border-color: #9ca3af; }
+html.dark .wr-ap-reset {
+  border-color: #3a3a3a;
+  background: #232323;
+  color: #e5e7eb;
+}
+.wr-ap-foot small {
+  margin-left: auto;
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+@media (max-width: 640px) {
+  .wr-ap-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .wr-ap {
+    width: 100%;
+    max-height: 84vh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    transform: translateY(18px);
+  }
+  .wr-ap-wall i { height: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-ap-layer,
+  .wr-ap,
+  .wr-ap-wall { transition: none; }
+}

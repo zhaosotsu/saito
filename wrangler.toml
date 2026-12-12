@@ -1,0 +1,11 @@
+# Cloudflare Pages 项目配置
+#
+# 本地调试：npx wrangler pages dev . --d1=DB=homepage-local
+# 线上部署：Cloudflare Pages 关联 GitHub 仓库后自动构建；D1 / KV 绑定与
+#           环境变量请在「控制台 → Workers & Pages → 本项目 → Settings」里配。
+#
+# ★ fork 之后把 name 改成你自己的 Pages 项目名。
+
+name = "homepage"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "."

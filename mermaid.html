@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mermaid 思维导图 | zhaosotsu.com</title>
+  <link rel="icon" href="./gemini-svg.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['"Segoe UI"','Roboto','"Helvetica Neue"','Arial','"Microsoft YaHei"','sans-serif'] } } }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    /* ===== 模板基础 ===== */
+    html { scroll-behavior: smooth; }
+
+    /* 细滚动条（模板样式） */
+    .custom-scrollbar { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .dark .custom-scrollbar { scrollbar-color: #444 transparent; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #444; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    /* 预览区内 SVG 自适应（功能依赖） */
+    #mermaidContainer svg { max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-[#0b0b12] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white transition-colors duration-300">
+
+  <!-- ===== Header（模板风格） ===== -->
+  <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0b0b12]/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="https://zhaosotsu.com" target="_blank" rel="noopener" class="text-lg font-bold tracking-widest flex items-center gap-2 text-gray-900 dark:text-gray-100 hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+        <span class="w-2 h-2 bg-cyan-500 rounded-full"></span>zhaosotsu
+      </a>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-[10px] font-mono text-gray-400 dark:text-gray-500">Mermaid · 思维导图渲染器</span>
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替">
+          <span class="dark:hidden">ライト</span>
+          <span class="hidden dark:inline">ダーク</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-20 pb-16 flex-grow">
+
+    <!-- 主卡片 -->
+    <section class="rounded-2xl bg-white dark:bg-[#14141c] border border-gray-200 dark:border-gray-800 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white tracking-wide">🧠 Mermaid <span class="text-cyan-500">思维导图</span>渲染器</h1>
+          <p class="text-[11px] font-mono text-gray-400 dark:text-gray-500 mt-1">粘贴代码 → 点渲染 → 导出 SVG 后用浏览器打印/转 PNG</p>
+        </div>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="flex flex-wrap gap-2.5 mb-5 items-center">
+        <button class="px-6 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 transition-all text-white text-sm font-bold shadow-sm" onclick="doRender()">▶ 渲染</button>
+        <button class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-white text-sm font-bold shadow-sm" onclick="doDownloadSVG()">⬇ 导出 SVG</button>
+        <button class="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 active:scale-95 transition-all text-white text-sm font-bold shadow-sm" onclick="doOpenSVG()">🖨 新标签打开</button>
+        <button class="px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1e1e1e] active:scale-95 transition-all text-sm font-semibold" onclick="doClear()">✕ 清空</button>
+      </div>
+
+      <!-- 双栏 -->
+      <div class="flex flex-col lg:flex-row gap-5">
+
+        <!-- 左：代码输入 -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono text-gray-400 dark:text-gray-500 uppercase tracking-widest">📝 Mermaid 代码</span>
+            <span class="text-[10px] font-mono text-gray-400 dark:text-gray-600">Ctrl+Enter 渲染</span>
+          </div>
+          <textarea id="codeInput" spellcheck="false"
+            class="w-full h-[560px] border border-gray-300 dark:border-gray-700 rounded-xl p-3.5 font-mono text-[13px] leading-relaxed resize-y outline-none bg-gray-50 dark:bg-[#0f0f16] text-gray-700 dark:text-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40 custom-scrollbar placeholder:text-gray-400 dark:placeholder:text-gray-600"
+            placeholder="在此粘贴 Mermaid 代码……">graph LR
+  A((思维导图)) --> B[分支一]
+  A --> C[分支二]
+  B --> B1[要点1]
+  B --> B2[要点2]
+  C --> C1[要点3]</textarea>
+        </div>
+
+        <!-- 右：预览 -->
+        <div class="flex-[1.4] min-w-0 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono text-gray-400 dark:text-gray-500 uppercase tracking-widest">🖼 预览</span>
+            <span id="status" class="text-[10px] font-mono text-gray-400 dark:text-gray-600">等待加载…</span>
+          </div>
+
+          <!-- 预览画布（保持白底，图表才清晰） -->
+          <div id="previewArea" class="flex-1 border border-gray-300 dark:border-gray-700 rounded-xl p-4 bg-white dark:bg-white min-h-[560px] overflow-auto custom-scrollbar flex items-start justify-center relative">
+            <div class="placeholder text-gray-300 dark:text-gray-400 text-[15px] text-center px-5 py-24" id="placeholder" style="display:block;">
+              <strong class="block text-gray-400 dark:text-gray-500 mb-2">👈 左侧粘贴代码</strong>
+              点击「渲染」或按 Ctrl+Enter
+            </div>
+            <div id="mermaidContainer" style="width:100%;"></div>
+            <div class="loading absolute inset-0 flex items-center justify-center bg-white/85 text-gray-500 dark:text-gray-400 text-[15px]" id="loading" style="display:none;">⏳ 渲染中…</div>
+          </div>
+
+          <!-- 错误提示 -->
+          <div id="errorMsg" class="mt-3 px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/30 border-l-4 border-l-red-500 text-red-700 dark:text-red-300 text-[13px] whitespace-pre-wrap leading-relaxed" style="display:none;"></div>
+
+          <!-- 打印步骤提示（模板 tag 风格） -->
+          <div class="mt-3 px-4 py-3.5 rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-900/30 text-blue-700 dark:text-blue-300 text-[13px] leading-relaxed">
+            <strong class="block mb-1 text-sm font-bold">📌 打印出图步骤：</strong>
+            ① 点「导出 SVG」→ ② 用浏览器打开下载的 .svg 文件 → ③ 按 <b>Ctrl+P</b> → ④ 目标选「另存为 PDF」或打印机 → ✅ 完成<br>
+            <span class="text-blue-400 dark:text-blue-500">或直接点「🖨 新标签打开」→ 在新页面按 Ctrl+P 打印</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="bg-white dark:bg-[#14141c] border-t border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-6 py-6 text-center">
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 tracking-wider">&copy; 2022 - 2026 ZHAOSOTSU. ALL RIGHTS RESERVED.</p>
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 mt-1">纯浏览器运行，图表不上传服务器 🛡️</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ========== 主题切换（模板风格，纯增强） ========== */
+    (function () {
+      var saved = localStorage.getItem('mermaid-theme');
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        var dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('mermaid-theme', dark ? 'dark' : 'light');
+      });
+    })();
+
+    /* ========== 以下为原有逻辑，全部保留 ========== */
+    let mermaidReady = false;
+    let renderCount = 0;
+
+    function waitMermaid() {
+      if (typeof mermaid !== 'undefined' && mermaid.initialize) {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'default',
+          flowchart: { htmlLabels: true, curve: 'basis', padding: 8, nodeSpacing: 30, rankSpacing: 25 },
+          mindmap: { padding: 6, maxNodeWidth: 240 },
+        });
+        mermaidReady = true;
+        document.getElementById('status').textContent = '✅ 就绪';
+        setTimeout(doRender, 200);
+        return;
+      }
+      document.getElementById('status').textContent = '⏳ 加载 Mermaid 库…';
+      setTimeout(waitMermaid, 300);
+    }
+    waitMermaid();
+
+    async function doRender() {
+      if (!mermaidReady) {
+        showError('⏳ Mermaid 库尚未加载完成，请稍候…');
+        return;
+      }
+      const code = document.getElementById('codeInput').value.trim();
+      if (!code) { showError('⚠️ 请先粘贴 Mermaid 代码'); return; }
+      hideError();
+      document.getElementById('loading').style.display = 'flex';
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('status').textContent = '⏳ 渲染中…';
+      document.getElementById('mermaidContainer').innerHTML = '';
+      const id = 'g_' + (++renderCount);
+      try {
+        const result = await mermaid.render(id, code);
+        document.getElementById('mermaidContainer').innerHTML = result.svg;
+        const svgEl = document.querySelector('#mermaidContainer svg');
+        if (svgEl) { svgEl.style.maxWidth = '100%'; svgEl.style.height = 'auto'; }
+        document.getElementById('status').textContent = '✅ 渲染成功';
+      } catch (err) {
+        showError('❌ 渲染失败：\n' + err.message);
+        document.getElementById('status').textContent = '❌ 失败';
+      }
+      document.getElementById('loading').style.display = 'none';
+    }
+
+    function getSvgString() {
+      const svgEl = document.querySelector('#mermaidContainer svg');
+      if (!svgEl) { alert('⚠️ 请先渲染'); return null; }
+
+      // 克隆并设置准确尺寸
+      const clone = svgEl.cloneNode(true);
+      const bbox = svgEl.getBBox();
+      const pad = 20;
+      const w = Math.ceil(bbox.width + pad * 2);
+      const h = Math.ceil(bbox.height + pad * 2);
+      clone.setAttribute('width', w);
+      clone.setAttribute('height', h);
+      clone.setAttribute('viewBox', (bbox.x - pad) + ' ' + (bbox.y - pad) + ' ' + w + ' ' + h);
+      clone.style.maxWidth = 'none';
+      clone.style.background = '#ffffff';
+
+      return new XMLSerializer().serializeToString(clone);
+    }
+
+    function doDownloadSVG() {
+      const svgString = getSvgString();
+      if (!svgString) return;
+
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = '思维导图.svg';
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+
+      document.getElementById('status').textContent = '✅ SVG 已下载，打开后 Ctrl+P 打印';
+    }
+
+    function doOpenSVG() {
+      const svgString = getSvgString();
+      if (!svgString) return;
+
+      // 在新标签中打开完整的 SVG
+      const win = window.open('', '_blank');
+      win.document.write('<!DOCTYPE html><html><head><title>思维导图 - 打印</title>');
+      win.document.write('<style>body{margin:0;padding:20px;text-align:center;background:#fff;} svg{max-width:100%;height:auto;}</style>');
+      win.document.write('</head><body>');
+      win.document.write(svgString);
+      win.document.write('<p style="color:#999;margin-top:20px;font-size:13px;">按 Ctrl+P 打印或另存为 PDF</p>');
+      win.document.write('</body></html>');
+      win.document.close();
+
+      document.getElementById('status').textContent = '✅ 新标签页已打开，按 Ctrl+P 打印';
+    }
+
+    function doClear() {
+      document.getElementById('codeInput').value = '';
+      document.getElementById('mermaidContainer').innerHTML = '';
+      document.getElementById('placeholder').style.display = 'block';
+      document.getElementById('errorMsg').style.display = 'none';
+      document.getElementById('status').textContent = '已清空';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('codeInput').addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); doRender(); }
+      });
+    });
+
+    function showError(msg) {
+      document.getElementById('errorMsg').textContent = msg;
+      document.getElementById('errorMsg').style.display = 'block';
+    }
+    function hideError() {
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

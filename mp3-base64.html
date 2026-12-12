@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP3 → Base64 · zhaosotsu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { -webkit-font-smoothing: antialiased; }
+  .drop-zone { transition: all .2s; }
+  .drop-zone.dragover { border-color: #3b82f6 !important; background: rgba(59,130,246,.08) !important; }
+  button { transition: all .15s; -webkit-tap-highlight-color: transparent; }
+  #output { scrollbar-width: thin; scrollbar-color: #333 #0d0d12; }
+  #output::-webkit-scrollbar { width: 6px; }
+  #output::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+  .toast { transition: all .3s; }
+</style>
+</head>
+<body class="bg-[#121212] text-gray-200 min-h-screen flex flex-col">
+
+  <header class="w-full border-b border-gray-800/60">
+    <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,.7)]"></span>
+        <span class="font-bold tracking-wide text-gray-100 group-hover:text-blue-400 transition-colors">zhaosotsu</span>
+      </a>
+      <span class="font-mono text-[11px] tracking-widest text-gray-500">TOOLS / MP3→BASE64</span>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-6 pt-14 pb-20">
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold flex items-center gap-3">
+        <span class="w-1.5 h-6 bg-blue-500 rounded-full"></span>
+        MP3 → Base64
+      </h1>
+      <p class="mt-3 text-sm text-gray-500 leading-relaxed">
+        选择或拖入一个 MP3 文件，转为 Base64 字符串。纯前端处理，文件不会上传到任何服务器。
+      </p>
+    </div>
+
+    <div class="bg-[#1a1a1a] border border-gray-800 rounded-2xl p-6 md:p-8">
+      <div class="drop-zone border-2 border-dashed border-gray-700 rounded-xl py-14 text-center cursor-pointer" id="dropZone">
+        <svg class="w-8 h-8 mx-auto mb-3 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 20h16"/>
+        </svg>
+        <div class="text-sm text-gray-400">点击选择文件，或将 MP3 拖到这里</div>
+        <input type="file" id="fileInput" accept=".mp3,audio/mpeg,audio/*" class="hidden">
+      </div>
+
+      <div class="mt-5 hidden" id="fileInfo">
+        <div class="bg-[#121212] border border-gray-800 rounded-lg px-4 py-3 flex flex-wrap gap-x-6 gap-y-1 text-[12px] font-mono text-gray-500">
+          <span>FILE <b class="text-gray-300 font-normal" id="fName">-</b></span>
+          <span>SIZE <b class="text-gray-300 font-normal" id="fSize">-</b></span>
+          <span>BASE64 <b class="text-gray-300 font-normal" id="bLen">-</b></span>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button id="btnConvert" class="px-5 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 0 1 13-5M20 10a8 8 0 0 1-13 5"/><path d="M17 2v5h-5M7 22v-5h5"/></svg>
+          <span id="btnConvertText">转换</span>
+        </button>
+        <button id="btnCopy" disabled class="px-5 py-2.5 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-gray-700 text-gray-300 text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制结果
+        </button>
+        <button id="btnDownload" disabled class="px-5 py-2.5 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-gray-700 text-gray-300 text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-4-4m4 4 4-4"/><path d="M4 20h16"/></svg>
+          下载为 txt
+        </button>
+      </div>
+
+      <div class="mt-6">
+        <div class="text-[11px] font-mono tracking-widest text-gray-500 mb-2">OUTPUT</div>
+        <textarea id="output" placeholder="Base64 结果将显示在这里…" class="w-full h-44 bg-[#0d0d12] border border-gray-800 rounded-lg text-[12px] font-mono text-gray-300 p-4 resize-y focus:outline-none focus:border-gray-600 placeholder:text-gray-700"></textarea>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full border-t border-gray-800/60">
+    <div class="max-w-4xl mx-auto px-6 py-6 flex items-center justify-between">
+      <span class="text-[11px] font-mono text-gray-600">© zhaosotsu.com</span>
+      <span class="text-[11px] font-mono text-gray-600">MP3 → BASE64 TOOL</span>
+    </div>
+  </footer>
+
+  <div class="toast fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none bg-[#1f1f28] border border-gray-700 text-gray-200 text-sm px-5 py-2.5 rounded-full z-50" id="toast"></div>
+
+<script>
+(function () {
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const fileInfo = document.getElementById('fileInfo');
+  const fName = document.getElementById('fName');
+  const fSize = document.getElementById('fSize');
+  const bLen = document.getElementById('bLen');
+  const btnConvert = document.getElementById('btnConvert');
+  const btnConvertText = document.getElementById('btnConvertText');
+  const btnCopy = document.getElementById('btnCopy');
+  const btnDownload = document.getElementById('btnDownload');
+  const output = document.getElementById('output');
+  const toast = document.getElementById('toast');
+
+  let selectedFile = null;
+  let base64Result = '';
+
+  dropZone.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function (e) {
+    if (e.target.files.length) selectFile(e.target.files[0]);
+  });
+
+  ['dragover', 'dragenter'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.remove('dragover'); });
+  });
+  dropZone.addEventListener('drop', function (e) {
+    const files = e.dataTransfer.files;
+    if (files.length) selectFile(files[0]);
+  });
+
+  function selectFile(file) {
+    if (file.type && !file.type.startsWith('audio/') && !file.name.toLowerCase().endsWith('.mp3')) {
+      showToast('请选择 MP3 或音频文件');
+      return;
+    }
+    selectedFile = file;
+    fName.textContent = file.name;
+    fSize.textContent = formatSize(file.size);
+    bLen.textContent = '-';
+    fileInfo.classList.remove('hidden');
+    output.value = '';
+    base64Result = '';
+    btnConvert.disabled = false;
+    btnCopy.disabled = true;
+    btnDownload.disabled = true;
+  }
+
+  btnConvert.addEventListener('click', function () {
+    if (!selectedFile) { showToast('请先选择文件'); return; }
+    btnConvert.disabled = true;
+    btnConvertText.textContent = '转换中…';
+    showToast('正在转换，请稍候…');
+
+    const reader = new FileReader();
+    reader.onload = function () {
+      const dataUrl = reader.result;
+      base64Result = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      output.value = base64Result;
+      bLen.textContent = base64Result.length.toLocaleString('zh-CN');
+      btnConvert.disabled = false;
+      btnConvertText.textContent = '转换';
+      btnCopy.disabled = false;
+      btnDownload.disabled = false;
+      showToast('转换完成');
+    };
+    reader.onerror = function () {
+      btnConvert.disabled = false;
+      btnConvertText.textContent = '转换';
+      showToast('读取文件失败');
+    };
+    reader.readAsDataURL(selectedFile);
+  });
+
+  btnCopy.addEventListener('click', function () {
+    if (!base64Result) return;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(base64Result).then(function () { showToast('已复制到剪贴板'); });
+    } else {
+      output.select();
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      showToast('已复制到剪贴板');
+    }
+  });
+
+  btnDownload.addEventListener('click', function () {
+    if (!base64Result) return;
+    const blob = new Blob([base64Result], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const name = selectedFile ? selectedFile.name.replace(/\.mp3$/i, '') : 'audio';
+    a.href = url;
+    a.download = name + '_base64.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('文件已下载');
+  });
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.remove('translate-y-20', 'opacity-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.add('translate-y-20', 'opacity-0');
+    }, 2200);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+/* ===== 首页日历：视图切换 / 月块 / 時間線 / 卡片 / 列表（2026-11-11 新版式） =====
+   风格对照 blog.css：
+   · 卡片：白底 #fff、深色 #191919，描边 #e8eaed / #262626，圆角 16px，极轻投影
+   · 标签文字：10–11px 等宽、字距 .08em、灰 #9ca3af / #6b7280
+   · 强调色只有一支蓝 #3b82f6（hover #2563eb），动效 cubic-bezier(.22,1,.36,1)
+   ★ 类名是对外契约（search.js / mascot.js / calendar.js 都按它们找元素），别改名：
+     .month-block[data-month] / .month-list / .event-item / .day-label /
+     .event-name / .empty-hint / .day-picker-container / .day-btn */
+
+/* ---------- 视图切换（同 blog 的 .cb-seg） ---------- */
+.view-seg{display:inline-flex;gap:2px;background:#f3f4f6;border-radius:9px;padding:2px}
+.dark .view-seg{background:#222}
+.view-seg .vs-btn{border:0;background:transparent;font-size:12px;font-weight:600;color:#6b7280;
+  padding:5px 13px;border-radius:7px;cursor:pointer;transition:color .18s,background .18s,box-shadow .18s;font-family:inherit;line-height:1.5}
+.dark .view-seg .vs-btn{color:#9ca3af}
+.view-seg .vs-btn:hover{color:#374151}
+.dark .view-seg .vs-btn:hover{color:#d1d5db}
+.view-seg .vs-btn.on{background:#3b82f6;color:#fff;box-shadow:0 1px 3px rgba(59,130,246,.35)}
+
+#calendar-flow{transition:opacity .17s ease,translate .2s ease;display:flex;flex-direction:column;gap:12px}
+#calendar-flow.view-swap{opacity:0;translate:0 6px}
+.view-empty{padding:48px 0;text-align:center;font-size:12px;color:#9ca3af;font-family:ui-monospace,monospace}
+
+/* ---------- 月块 ---------- */
+.month-block{background:#fff;border:1px solid #e8eaed;border-radius:16px;padding:14px 16px 12px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04);
+  transition:border-color .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1)}
+.dark .month-block{background:#191919;border-color:#262626;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.month-block.is-current{border-color:#bfdbfe;box-shadow:0 6px 22px rgba(59,130,246,.09)}
+.dark .month-block.is-current{border-color:#1e3a8a;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.month-block.is-empty:not(.is-current){opacity:.82}
+
+.mb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:10px;border-bottom:1px solid #f1f2f4;flex-wrap:wrap}
+.dark .mb-head{border-bottom-color:#232323}
+.mb-title{display:flex;align-items:baseline;gap:5px;flex-shrink:0;min-width:0}
+.mb-num{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#111827;font-variant-numeric:tabular-nums;line-height:1}
+.dark .mb-num{color:#f3f4f6}
+.mb-unit{font-size:10.5px;font-weight:600;color:#9ca3af;font-family:ui-monospace,monospace;letter-spacing:.04em}
+.mb-tag{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;
+  font-size:9.5px;font-weight:700;font-family:ui-monospace,monospace;letter-spacing:.02em;
+  transform:translateY(-1px)}
+.mb-tag.now{background:rgba(59,130,246,.12);color:#2563eb}
+.dark .mb-tag.now{background:rgba(96,165,250,.16);color:#93c5fd}
+.mb-tag.next{background:rgba(107,114,128,.1);color:#6b7280}
+.dark .mb-tag.next{background:rgba(255,255,255,.06);color:#9ca3af}
+.mb-count{margin-left:auto;font-size:9.5px;font-family:ui-monospace,monospace;color:#c0c6cf;letter-spacing:.02em}
+.dark .mb-count{color:#4b5563}
+
+/* ---------- 日选择器 ---------- */
+.day-picker-container{display:flex;gap:2px;overflow-x:auto;max-width:100%;padding:1px}
+.day-btn{flex-shrink:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;font-size:10.5px;font-weight:600;cursor:pointer;font-family:ui-monospace,monospace;
+  transition:background .16s,color .16s,transform .16s;color:#9ca3af;background:transparent}
+.dark .day-btn{color:#525b66}
+.day-btn:hover{background:#f1f2f4;color:#374151}
+.dark .day-btn:hover{background:#242424;color:#d1d5db}
+.day-btn.has-event{color:#1f2937;background:#eef0f3;position:relative}
+.dark .day-btn.has-event{color:#e5e7eb;background:#2a2a2a}
+.day-btn.has-event::after{content:'';position:absolute;bottom:2px;width:3px;height:3px;background-color:#3b82f6;border-radius:50%}
+.day-btn.active{background-color:#3b82f6 !important;color:#fff !important;transform:scale(1.08);box-shadow:0 2px 6px rgba(59,130,246,.3)}
+.day-btn.active::after{display:none}
+
+/* ---------- 事件行 ---------- */
+.month-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+.event-item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:7px 8px;border-radius:10px;transition:background .18s;scroll-margin-top:120px}
+.event-item:hover{background:rgba(59,130,246,.055)}
+.dark .event-item:hover{background:rgba(96,165,250,.08)}
+.event-item.is-today{background:rgba(59,130,246,.07)}
+.dark .event-item.is-today{background:rgba(96,165,250,.1)}
+.event-item.is-float{background:rgba(107,114,128,.035)}
+.dark .event-item.is-float{background:rgba(255,255,255,.02)}
+.day-label{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;font-weight:700;color:#2563eb;text-align:right;white-space:nowrap;letter-spacing:-.01em}
+.dark .day-label{color:#60a5fa}
+.day-label.is-float{font-size:10.5px;font-weight:500;color:#9ca3af}
+.dark .day-label.is-float{color:#6b7280}
+.event-name{font-size:13.5px;line-height:1.55;color:#374151;min-width:0;overflow-wrap:break-word;word-break:break-word}
+.dark .event-name{color:#d1d5db}
+.event-item.is-float .event-name{color:#6b7280}
+.dark .event-item.is-float .event-name{color:#9ca3af}
+.ev-tags{display:flex;gap:4px;flex-shrink:0;justify-content:flex-end}
+.empty-hint{padding:16px 8px;text-align:center;font-size:11px;font-family:ui-monospace,monospace;
+  color:#9ca3af;background:#fafbfc;border:1px dashed #e8eaed;border-radius:10px;margin-top:6px}
+.dark .empty-hint{color:#6b7280;background:#161616;border-color:#2a2a2a}
+
+/* 「今天」小徽章 */
+.ev-today{display:inline-flex;align-items:center;height:15px;margin-left:6px;padding:0 5px;
+  border-radius:4px;font-size:9px;font-weight:700;font-family:ui-monospace,monospace;
+  color:#059669;background:rgba(16,185,129,.12);vertical-align:1px;white-space:nowrap}
+.dark .ev-today{color:#34d399;background:rgba(52,211,153,.14)}
+
+/* 纪念日事件行上的「打卡」按钮（checkin.js 处理点击） */
+.ev-check{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 7px;
+  border-radius:5px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.07);
+  color:#2563eb;font-size:9.5px;font-family:ui-monospace,monospace;line-height:1;
+  cursor:pointer;white-space:nowrap;transition:background .16s,border-color .16s,transform .16s,color .16s}
+.ev-check:hover{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.45);transform:translateY(-1px)}
+.ev-check:active{transform:scale(.94)}
+.ev-check.done{color:#059669;border-color:rgba(16,185,129,.32);background:rgba(16,185,129,.1);cursor:default}
+.ev-check.done:hover{transform:none}
+.dark .ev-check{color:#93c5fd;border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.1)}
+.dark .ev-check.done{color:#34d399;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.12)}
+
+/* 从文章里的 [[事件:…]] 跳过来时闪一下 */
+.event-item.is-flash{background:rgba(59,130,246,.16) !important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.28);border-radius:10px}
+.dark .event-item.is-flash{background:rgba(96,165,250,.18) !important;
+  box-shadow:0 0 0 2px rgba(96,165,250,.3)}
+
+/* ---------- 标签（五种类型，blog 里是同一套命名） ---------- */
+.tag{display:inline-flex;align-items:center;font-size:10px;font-family:ui-monospace,monospace;
+  padding:2px 7px;border-radius:5px;border:1px solid transparent;white-space:nowrap;
+  cursor:pointer;transition:transform .18s,box-shadow .18s,opacity .18s;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.tag:hover{opacity:.85;transform:translateY(-1px);box-shadow:0 2px 6px rgba(16,24,40,.08)}
+.tag-fest{color:#4b5563;background-color:rgba(229,231,235,.55);border-color:rgba(156,163,175,.45)}
+.dark .tag-fest{color:#9ca3af;background-color:rgba(31,41,55,.5);border-color:rgba(55,65,81,.5)}
+.tag-memo{color:#b45309;background-color:rgba(254,243,199,.55);border-color:rgba(251,191,36,.45)}
+.dark .tag-memo{color:#f59e0b;background-color:rgba(120,53,15,.22);border-color:rgba(146,64,14,.32)}
+.tag-perf{color:#7e22ce;background-color:rgba(243,232,255,.55);border-color:rgba(216,180,254,.45)}
+.dark .tag-perf{color:#c084fc;background-color:rgba(88,28,135,.22);border-color:rgba(107,33,168,.32)}
+.tag-bday{color:#1d4ed8;background-color:rgba(219,234,254,.55);border-color:rgba(147,197,253,.45)}
+.dark .tag-bday{color:#60a5fa;background-color:rgba(30,58,138,.22);border-color:rgba(30,64,175,.32)}
+.tag-life{color:#0f766e;background-color:rgba(204,251,241,.55);border-color:rgba(94,234,212,.45)}
+.dark .tag-life{color:#2dd4bf;background-color:rgba(19,78,74,.22);border-color:rgba(17,94,89,.32)}
+
+/* ---------- 事件名里的百科链接 ---------- */
+.wiki-link{border-bottom:1px dashed #cbd5e1;cursor:pointer;transition:color .18s,border-color .18s}
+.dark .wiki-link{border-bottom-color:#3f4650}
+.wiki-link:hover{color:#2563eb;border-bottom-color:#3b82f6}
+.dark .wiki-link:hover{color:#60a5fa;border-bottom-color:#60a5fa}
+/* 站内有百科条目：实线 + 小蓝点（wiki.js 的 decorateWikiLinks() 加这个类） */
+.wiki-link.wiki-hit{border-bottom-style:solid;border-bottom-color:#bfdbfe;color:#1d4ed8}
+.dark .wiki-link.wiki-hit{border-bottom-color:#1e40af;color:#93c5fd}
+.wiki-link.wiki-hit::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;
+  background:#3b82f6;margin-left:4px;vertical-align:2px;opacity:.85}
+
+/* ---------- 時間線 ---------- */
+.tl{position:relative;padding-left:3px}
+.tl-month{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#374151;
+  margin:16px 0 7px;padding-left:15px;position:relative}
+.dark .tl-month{color:#d1d5db}
+.tl-month:first-child{margin-top:2px}
+.tl-month::before{content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);
+  width:7px;height:7px;border-radius:50%;background:#3b82f6}
+.tl-month.is-current::before{box-shadow:0 0 0 3px rgba(59,130,246,.16)}
+.tl-item{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:10px;
+  transition:background .18s}
+.tl-item:hover{background:rgba(59,130,246,.055)}
+.dark .tl-item:hover{background:rgba(96,165,250,.08)}
+.tl-item.is-today{background:rgba(59,130,246,.07)}
+.tl-dot{width:4px;height:4px;border-radius:50%;background:#cbd5e1;flex-shrink:0}
+.dark .tl-dot{background:#4b5563}
+.tl-day{font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;color:#2563eb;
+  width:48px;text-align:right;flex-shrink:0}
+.dark .tl-day{color:#60a5fa}
+.tl-body{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap;font-size:13.5px}
+.dark .tl-body{color:#e5e7eb}
+
+/* ---------- 卡片 ---------- */
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+.cv-card{display:flex;flex-direction:column;gap:7px;padding:13px 14px;border-radius:14px;
+  background:#fff;border:1px solid #e8eaed;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}
+.dark .cv-card{background:#191919;border-color:#262626;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.cv-card:hover{transform:translateY(-2px);border-color:#c7d2fe;box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.dark .cv-card:hover{border-color:#334155;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cv-card.is-today{border-color:#bfdbfe;background:linear-gradient(180deg,rgba(59,130,246,.05),#fff 60%)}
+.dark .cv-card.is-today{border-color:#1e3a8a;background:linear-gradient(180deg,rgba(59,130,246,.1),#191919 60%)}
+.cv-top{display:flex;align-items:baseline;gap:6px}
+.cv-month{font-size:10px;font-family:ui-monospace,monospace;color:#9ca3af;letter-spacing:.02em}
+.cv-day{font-size:17px;font-weight:700;font-family:ui-monospace,monospace;color:#2563eb;letter-spacing:-.02em}
+.dark .cv-day{color:#60a5fa}
+.cv-name{font-size:13px;font-weight:600;color:#1f2937;line-height:1.5;overflow-wrap:break-word}
+.dark .cv-name{color:#e5e7eb}
+.cv-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+
+/* ---------- 列表 ---------- */
+.lv{display:flex;flex-direction:column;gap:1px}
+.lv-item{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:10px;
+  transition:background .18s}
+.lv-item:hover{background:rgba(59,130,246,.055)}
+.dark .lv-item:hover{background:rgba(96,165,250,.08)}
+.lv-item.is-today{background:rgba(59,130,246,.07)}
+.lv-date{display:flex;align-items:baseline;gap:5px;flex-shrink:0;width:88px}
+.lv-m{font-size:10px;font-family:ui-monospace,monospace;color:#9ca3af}
+.lv-d{font-size:12.5px;font-weight:700;font-family:ui-monospace,monospace;color:#2563eb}
+.dark .lv-d{color:#60a5fa}
+.lv-name{flex:1;min-width:0;font-size:13px;color:#374151;overflow-wrap:break-word}
+.dark .lv-name{color:#d1d5db}
+
+/* ---------- 手机 ---------- */
+@media (max-width:640px){
+  .month-block{padding:12px 12px 10px;border-radius:14px}
+  .mb-head{gap:8px;padding-bottom:9px;align-items:flex-start}
+  .mb-num{font-size:20px}
+  /* 日选择器：手机上不再横向滚动藏日子，改成整行铺开换行（31 天大约 2 行） */
+  .month-block .day-picker-container{width:100%;order:3;flex-wrap:wrap;overflow:visible;gap:2px 1px;padding-bottom:2px}
+  /* 18px + 1px 间距：360 / 390 宽都能一行 16–17 天，31 天正好两行，不会只剩一个「31」单独一行 */
+  .month-block .day-btn{width:18px;height:18px;font-size:9px}
+  .event-item{grid-template-columns:40px minmax(0,1fr);gap:2px 9px;padding:7px 6px}
+  .day-label{font-size:11.5px}
+  .event-name{font-size:13px}
+  .ev-tags{grid-column:2;justify-content:flex-start;margin-top:1px}
+  .tl-item{padding:7px 6px;gap:8px}
+  .tl-day{width:42px}
+  .cv-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .lv-date{width:74px}
+  .lv-item{gap:8px;padding:8px 6px}
+}
+
+/* ===== 筛选状态栏（沿用原有交互，颜色向 blog 靠） ===== */
+.fs{display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;
+    background:rgba(239,246,255,.85);border-bottom:1px solid #dbeafe;
+    transition:grid-template-rows .28s ease,opacity .2s ease}
+.dark .fs{background:rgba(30,58,138,.12);border-bottom-color:rgba(30,64,175,.3)}
+.fs.fs-on{grid-template-rows:1fr;opacity:1}
+.fs-inner{overflow:hidden;min-height:0}
+.fs-row{max-width:56rem;margin:0 auto;padding:.5rem 1rem .6rem;
+    display:flex;align-items:center;gap:.5rem;font-size:11px;
+    font-family:ui-monospace,monospace}
+.fs-label{color:#6b7280;flex-shrink:0}
+.dark .fs-label{color:#9ca3af}
+.fs-pills{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;flex:1;min-width:0}
+.fs-pill{display:inline-flex;align-items:center;gap:.375rem;
+    padding:.15rem .3rem .15rem .55rem;border-radius:999px;
+    background:#dbeafe;color:#1d4ed8;font-weight:600;font-size:10px;
+    animation:pillIn .26s cubic-bezier(.22,1,.36,1) both}
+.dark .fs-pill{background:rgba(37,99,235,.22);color:#93c5fd}
+@keyframes pillIn{from{opacity:0;transform:scale(.85) translateY(-3px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.fs-pill .fs-k{opacity:.6;font-weight:400}
+.fs-pill button{border:0;background:transparent;cursor:pointer;color:inherit;
+    opacity:.55;font-size:13px;line-height:1;padding:0 .1rem;
+    transition:opacity .15s,transform .15s}
+.fs-pill button:hover{opacity:1;transform:scale(1.15)}
+.fs-clear{margin-left:auto;border:0;background:transparent;cursor:pointer;
+    color:#6b7280;font-size:10px;font-family:inherit;flex-shrink:0;
+    text-decoration:underline;text-decoration-style:dashed;text-underline-offset:2px;
+    transition:color .15s}
+.fs-clear:hover{color:#1d4ed8}
+.dark .fs-clear{color:#9ca3af}
+.dark .fs-clear:hover{color:#93c5fd}

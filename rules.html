@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>用户守则 | zhaosotsu.com</title>
+    <link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .rules-body p { margin: .8rem 0; line-height: 1.9; }
+        .rules-body h2 { font-size: 17px; font-weight: 700; color: #111827; margin: 1.8rem 0 .6rem; }
+        .dark .rules-body h2 { color: #f3f4f6; }
+        .rules-body h3 { font-size: 15px; font-weight: 700; color: #111827; margin: 1.4rem 0 .5rem; }
+        .dark .rules-body h3 { color: #f3f4f6; }
+        .rules-body ul { list-style: disc; padding-left: 1.4rem; margin: .8rem 0; color: #4b5563; }
+        .dark .rules-body ul { color: #cbd5e1; }
+        .rules-body li { margin: .4rem 0; line-height: 1.8; }
+        .rules-body blockquote { border-left: 3px solid #3b82f6; padding-left: 1rem; margin: 1rem 0; color: #6b7280; }
+        .dark .rules-body blockquote { color: #9ca3af; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+    <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+            <a href="/" class="text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="/blog" class="text-[11px] font-mono text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">ブログ / Blog</a>
+                <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替 / 切换主题">
+                    <span id="themeIcon" class="hidden"></span>
+                    <span class="dark:hidden">ライト</span>
+                    <span class="hidden dark:inline">ダーク</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-32 pb-24 flex-grow w-full">
+
+        <section class="space-y-4 border-l-2 border-blue-500 pl-4 mb-8">
+            <h2 class="text-[11px] font-mono text-gray-500 dark:text-gray-400 uppercase tracking-widest">ユーザー規約 / 用户守则</h2>
+        </section>
+
+        <div id="rules-box" class="rules-body rounded-2xl bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-800 shadow-sm p-6 sm:p-8">
+            <p class="text-gray-400 dark:text-gray-600 font-mono text-sm">Loading...</p>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/assets/js/theme.js?v=20261116a"></script>
+    <script src="/assets/js/footer.js"></script>
+    <script>
+        fetch('/api/rules').then(function (r) { return r.json(); }).then(function (d) {
+            var box = document.getElementById('rules-box');
+            if (box && d.ok) { box.innerHTML = d.html; }
+            else if (box) { box.innerHTML = '<p class="text-gray-400">守则加载失败，请稍后再试</p>'; }
+        });
+    </script>
+</body>
+</html>

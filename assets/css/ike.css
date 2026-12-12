@@ -1,0 +1,156 @@
+ <style>
+        html { scroll-behavior: smooth; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #444; }
+        .custom-scrollbar:hover::-webkit-scrollbar-thumb { background-color: #94a3b8; }
+        
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .rank-badge {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 800;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .rank-badge.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #7c2d12; box-shadow: 0 2px 8px rgba(251,191,36,0.3); }
+        .rank-badge.silver { background: linear-gradient(135deg, #e5e7eb, #9ca3af); color: #1f2937; box-shadow: 0 2px 8px rgba(156,163,175,0.3); }
+        .rank-badge.bronze { background: linear-gradient(135deg, #fed7aa, #d97706); color: #451a03; box-shadow: 0 2px 8px rgba(217,119,6,0.3); }
+        .rank-badge.normal { background: #dbeafe; color: #1e40af; }
+        .dark .rank-badge.normal { background: #1e3a8a; color: #60a5fa; }
+        .rank-badge.trash { background: #fecaca; color: #991b1b; }
+        .dark .rank-badge.trash { background: #7f1d1d; color: #fca5a5; }
+
+        .rank-header-gold { background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #fbbf24; }
+        .dark .rank-header-gold { background: linear-gradient(135deg, #451a03, #78350f); border-color: #b45309; }
+        .rank-header-silver { background: linear-gradient(135deg, #f3f4f6, #e5e7eb); border-color: #9ca3af; }
+        .dark .rank-header-silver { background: linear-gradient(135deg, #1f2937, #374151); border-color: #6b7280; }
+        .rank-header-bronze { background: linear-gradient(135deg, #fff7ed, #fed7aa); border-color: #d97706; }
+        .dark .rank-header-bronze { background: linear-gradient(135deg, #431407, #7c2d12); border-color: #b45309; }
+        .rank-header-normal { background: #eff6ff; border-color: #93c5fd; }
+        .dark .rank-header-normal { background: rgba(30,58,138,0.2); border-color: #1e40af; }
+        .rank-header-trash { background: #fef2f2; border-color: #fca5a5; }
+        .dark .rank-header-trash { background: rgba(127,29,29,0.2); border-color: #991b1b; }
+
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+        .mascot-float { animation: float 3.5s ease-in-out infinite; }
+        .mascot-interactive { transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .mascot-interactive:hover { transform: scale(1.1) rotate(4deg); }
+        .mascot-interactive:active { transform: scale(0.95); }
+        .bubble { opacity: 0; transform: translateY(10px) scale(0.95); transition: all 0.3s ease; pointer-events: none; }
+        #mascot-container:hover .bubble { opacity: 1; transform: translateY(0) scale(1); }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        .sparkle-dot {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #fbbf24;
+            border-radius: 50%;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+        .sparkle-dot:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .sparkle-dot:nth-child(2) { top: 20%; right: 15%; animation-delay: 0.4s; }
+        .sparkle-dot:nth-child(3) { bottom: 30%; left: 10%; animation-delay: 0.8s; }
+        .sparkle-dot:nth-child(4) { bottom: 15%; right: 8%; animation-delay: 1.2s; }
+        .sparkle-dot:nth-child(5) { top: 50%; left: 2%; animation-delay: 1.6s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .rank-card { animation: slideUp 0.5s ease-out both; }
+
+        .ikemen-item {
+            transition: all 0.2s ease;
+        }
+        .ikemen-item:hover {
+            transform: translateX(4px);
+        }
+
+.event-countdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.05);
+    transition: background 0.2s;
+    cursor: pointer;
+}
+.event-countdown-item:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
+.countdown-event-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dark .countdown-event-name {
+    color: #e5e7eb;
+}
+.countdown-date-label {
+    font-size: 10px;
+    color: #9ca3af;
+    font-family: monospace;
+}
+.dark .countdown-date-label {
+    color: #6b7280;
+}
+.countdown-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+.countdown-badge.urgent {
+    background: #fef2f2;
+    color: #dc2626;
+}
+.countdown-badge.soon {
+    background: #fffbeb;
+    color: #d97706;
+}
+.countdown-badge.normal {
+    background: #eff6ff;
+    color: #2563eb;
+}
+.countdown-badge.far {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+.dark .countdown-badge.urgent {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+.dark .countdown-badge.soon {
+    background: #78350f;
+    color: #fde68a;
+}
+.dark .countdown-badge.normal {
+    background: #1e3a8a;
+    color: #93c5fd;
+}
+.dark .countdown-badge.far {
+    background: #374151;
+    color: #9ca3af;
+}
+.events-empty-state {
+    text-align: center;
+    padding: 20px 0;
+    font-size: 12px;
+    color: #9ca3af;
+}
+    </style>

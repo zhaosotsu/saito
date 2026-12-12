@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>合格男朋友养成计划</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans SC"', '"Segoe UI"', 'Roboto', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/kareshi.css">
+</head>
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-pink-500 selection:text-white transition-colors duration-300">
+
+    <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <span class="w-2 h-2 bg-pink-500 rounded-full"></span>
+                <span class="text-sm font-bold tracking-widest text-gray-900 dark:text-white">
+                    <i class="fa-solid fa-heart text-pink-500 mr-1"></i> BF养成
+                </span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="themeToggle" class="p-2 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors" title="切换主题">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm text-gray-600 dark:text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2 flex gap-1 overflow-x-auto hide-scroll" id="navTabs"></div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-24 flex-grow w-full space-y-6">
+        <section class="flex flex-wrap justify-center gap-3" id="mentorSection"></section>
+        <div id="tabContents" class="space-y-6"></div>
+        <div id="no-results" class="hidden text-center py-12 text-gray-400 dark:text-gray-600 font-mono text-sm">
+            <i class="fa-regular fa-face-sad-tear mr-2"></i>什么都没有找到
+        </div>
+    </main>
+
+    <div id="modalOverlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onclick="KARESHI.closeModal()"></div>
+        <div class="relative bg-white dark:bg-[#1a1a1a] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 p-6" id="modalContent"></div>
+    </div>
+
+    <div id="gameResultWrap" class="fixed bottom-20 right-4 sm:right-6 z-30 hidden">
+        <div class="bg-white/95 dark:bg-[#2a2a2a]/95 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-4 max-w-xs" id="gameResultContent"></div>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script src="assets/js/kareshi.js"></script>
+    <script src="assets/js/footer.js"></script>
+</body>
+</html>

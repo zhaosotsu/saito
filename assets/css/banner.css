@@ -1,0 +1,225 @@
+/* ===== 博客首页横幅（2026-12-12） =====
+   两个版面轮播：① Hankike 2026 年度博文評選 ② 2027 浙江首考倒计时。
+   语言跟 .pc-card / .hm-cd 同一套：
+     · 白 #fff / 深 #191919，描边 #e8eaed / #262626，圆角 18，极轻投影
+     · 强调色只有一支蓝 #3b82f6；红色只给「首考」那一版（跟首页 .hm-cd-cell.red 同色）
+     · 小字一律 9.5–10.5px 等宽 + 大字距，动效 cubic-bezier(.22,1,.36,1)
+     · 不用高饱和渐变、不用彩色大色块 —— 只留一坨极淡的色晕（跟 .hm-clock-card::after 一样的做法）
+   组件：.hb 外壳 / .hb-slide 单版面。
+   ★ 2026-12-12：原来的评选看板弹窗（#hb-award / .hb-panel）已废掉，
+     名单改成一整页活动页 /awards（assets/css/activity.css）。 */
+
+/* ---------- 外壳 ---------- */
+/* 不靠 Tailwind 的 preflight：自己的盒子自己算边框盒，宽高才可预测 */
+#blog-banner, #blog-banner * { box-sizing: border-box; }
+
+#blog-banner { margin-bottom: 4px; }
+
+.hb { position: relative; border-radius: 18px; background: #fff; border: 1px solid #e8eaed;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04); overflow: hidden;
+  transition: border-color .22s, box-shadow .22s; }
+.dark .hb { background: #191919; border-color: #262626; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.hb:hover { box-shadow: 0 8px 24px rgba(16,24,40,.07); }
+.dark .hb:hover { box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+
+.hb-vp { overflow: hidden; }
+/* 只有一个版面时（assets/js/banner-data.js 里只留一条），圆点和左右键就没意义了 */
+.hb-single .hb-dots, .hb-single .hb-nav { display: none; }
+.hb-single .hb-slide { padding-bottom: 18px; }
+.hb-track { display: flex; transition: transform .5s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.hb-slide { position: relative; flex: 0 0 100%; min-width: 0;
+  display: grid; grid-template-columns: minmax(0,1fr) 190px; align-items: center; gap: 12px;
+  padding: 18px 48px 28px 22px; }
+/* 极淡的色晕：只做氛围，不抢字 */
+.hb-slide::after { content: ''; position: absolute; right: -34px; top: -58px; width: 240px; height: 240px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(59,130,246,.13), transparent 66%); }
+.hb-b::after { background: radial-gradient(circle, rgba(239,68,68,.11), transparent 66%); }
+.dark .hb-slide::after { background: radial-gradient(circle, rgba(96,165,250,.16), transparent 66%); }
+.dark .hb-b::after { background: radial-gradient(circle, rgba(248,113,113,.14), transparent 66%); }
+.hb-slide[aria-hidden="true"] { pointer-events: none; }
+
+.hb-txt { position: relative; z-index: 1; min-width: 0; }
+/* 左侧一层极淡的色带：让它是「横幅」而不是又一白卡（跟 .mem-item.is-today 一个路子） */
+.hb-slide::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(102deg, rgba(59,130,246,.085), rgba(59,130,246,.015) 44%, transparent 66%); }
+.hb-b::before { background: linear-gradient(102deg, rgba(239,68,68,.075), rgba(239,68,68,.012) 44%, transparent 66%); }
+.dark .hb-slide::before { background: linear-gradient(102deg, rgba(96,165,250,.14), rgba(96,165,250,.03) 44%, transparent 66%); }
+.dark .hb-b::before { background: linear-gradient(102deg, rgba(248,113,113,.13), rgba(248,113,113,.025) 44%, transparent 66%); }
+
+/* ---------- 抬头（年份徽标 + 等宽小字） ---------- */
+.hb-kick { display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  font-size: 9.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .13em; text-transform: uppercase; color: #9ca3af; }
+.dark .hb-kick { color: #6b7280; }
+.hb-yr { flex-shrink: 0; font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  padding: 1px 6px; border-radius: 5px;
+  background: rgba(59,130,246,.1); color: #2563eb; }
+.dark .hb-yr { background: rgba(96,165,250,.15); color: #93c5fd; }
+.hb-b .hb-yr { background: rgba(239,68,68,.1); color: #dc2626; }
+.dark .hb-b .hb-yr { background: rgba(248,113,113,.15); color: #fca5a5; }
+
+/* ---------- 标题 / 副标题 ---------- */
+.hb-h { margin: 5px 0 0; font-size: 21px; font-weight: 700; line-height: 1.32;
+  letter-spacing: -.012em; color: #111827; }
+.dark .hb-h { color: #f3f4f6; }
+.hb-p { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: #6b7280; }
+.dark .hb-p { color: #9ca3af; }
+.hb-p b { font-weight: 600; color: #374151; }
+.dark .hb-p b { color: #d1d5db; }
+
+/* ---------- 分区小胶囊（点了跳到 /awards 对应那一段） ---------- */
+.hb-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.hb-chip { display: inline-flex; align-items: center; gap: 4px; line-height: 1.4;
+  padding: 3px 8px; border-radius: 7px; cursor: pointer; text-decoration: none;
+  border: 1px solid #e8eaed; background: #f8f9fb; color: #4b5563;
+  font-size: 9.5px; font-weight: 600; font-family: inherit;
+  transition: color .18s, background .18s, border-color .18s, transform .18s; }
+.dark .hb-chip { background: #151515; border-color: #262626; color: #9ca3af; }
+.hb-chip:hover { color: #2563eb; border-color: #bfdbfe; background: rgba(59,130,246,.06); transform: translateY(-1px); }
+.dark .hb-chip:hover { color: #93c5fd; border-color: #1e3a8a; background: rgba(96,165,250,.1); }
+.hb-chip i { font-style: normal; font-family: ui-monospace, monospace; font-size: 8.5px; color: #b6bcc5; }
+.dark .hb-chip i { color: #525b66; }
+
+/* ---------- 主按钮 ---------- */
+.hb-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+  padding: 7px 13px; border: 0; border-radius: 9px; cursor: pointer;
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  background: #3b82f6; color: #fff; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(59,130,246,.32);
+  transition: background .18s, transform .16s, box-shadow .18s; }
+.hb-cta:hover { background: #2563eb; }
+.hb-cta:active { transform: scale(.975); }
+.hb-cta svg { width: 12px; height: 12px; }
+/* 次要按钮（第二个版面用）：描边 + 文字色，不跟主按钮抢 */
+.hb-cta.ghost { background: transparent; color: #6b7280; border: 1px solid #e8eaed;
+  box-shadow: none; }
+.dark .hb-cta.ghost { color: #9ca3af; border-color: #2a2a2a; }
+.hb-cta.ghost:hover { color: #2563eb; border-color: #bfdbfe; background: rgba(59,130,246,.05); }
+.dark .hb-cta.ghost:hover { color: #93c5fd; border-color: #1e3a8a; background: rgba(96,165,250,.08); }
+.hb-b .hb-cta.ghost:hover { color: #dc2626; border-color: #fecaca; background: rgba(239,68,68,.05); }
+.dark .hb-b .hb-cta.ghost:hover { color: #fca5a5; border-color: #7f1d1d; background: rgba(248,113,113,.08); }
+
+/* ---------- 第二个版面：首考倒计时（四格） ---------- */
+.hb-cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  margin-top: 9px; max-width: 268px; }
+.hb-cd-c { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px;
+  border-radius: 9px; background: #f8f9fb; border: 1px solid #eef0f3; }
+.dark .hb-cd-c { background: #151515; border-color: #242424; }
+.hb-cd-n { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; line-height: 1;
+  letter-spacing: -.02em; color: #dc2626; }
+.dark .hb-cd-n { color: #f87171; }
+.hb-cd-l { font-size: 8px; font-family: ui-monospace, monospace;
+  letter-spacing: .06em; color: #a0a7b1; }
+.dark .hb-cd-l { color: #6b7280; }
+/* 开考提示 + 次要按钮同一行：第二个版面不比第一个高，轮播切换时卡片不跳 */
+.hb-brow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 9px; }
+.hb-brow .hb-cta { margin-top: 0; }
+.hb-cd-note { margin-top: 0; font-size: 9.5px; font-family: ui-monospace, monospace;
+  letter-spacing: .02em; color: #a0a7b1; }
+.dark .hb-cd-note { color: #6b7280; }
+
+/* ---------- 插画（右侧） ---------- */
+.hb-art { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; }
+.hb-svg { display: block; width: 190px; height: 136px; }
+@keyframes hbFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: no-preference) { .hb-svg { animation: hbFloat 6s ease-in-out infinite; } }
+
+/* 插画配色（蓝版） */
+.hb-svg .a-glow { fill: rgba(59,130,246,.1); }
+.hb-svg .a-ring { stroke: rgba(59,130,246,.2); stroke-width: 1; stroke-dasharray: 2 6; fill: none; }
+.hb-svg .a-rib { fill: rgba(59,130,246,.24); }
+.hb-svg .a-medal { fill: rgba(59,130,246,.13); stroke: rgba(37,99,235,.5); stroke-width: 1.6; }
+.hb-svg .a-medal-in { stroke: rgba(37,99,235,.3); stroke-width: 1; fill: none; }
+.hb-svg .a-star { fill: #2563eb; }
+.hb-svg .a-tix-b { fill: #fff; stroke: rgba(37,99,235,.38); stroke-width: 1.4; }
+.hb-svg .a-tix-d { fill: rgba(37,99,235,.42); }
+.hb-svg .a-tix-l { stroke: rgba(37,99,235,.28); stroke-width: 1.4; stroke-linecap: round; }
+.hb-svg .a-spark { fill: rgba(37,99,235,.4); }
+.dark .hb-svg .a-glow { fill: rgba(96,165,250,.13); }
+.dark .hb-svg .a-ring { stroke: rgba(96,165,250,.22); }
+.dark .hb-svg .a-rib { fill: rgba(96,165,250,.26); }
+.dark .hb-svg .a-medal { fill: rgba(96,165,250,.14); stroke: rgba(147,197,253,.55); }
+.dark .hb-svg .a-medal-in { stroke: rgba(147,197,253,.32); }
+.dark .hb-svg .a-star { fill: #93c5fd; }
+.dark .hb-svg .a-tix-b { fill: #1e1e1e; stroke: rgba(147,197,253,.4); }
+.dark .hb-svg .a-tix-d { fill: rgba(147,197,253,.45); }
+.dark .hb-svg .a-tix-l { stroke: rgba(147,197,253,.3); }
+.dark .hb-svg .a-spark { fill: rgba(147,197,253,.42); }
+
+/* 插画配色（红版：首考） */
+.hb-svg .a-cal-num, .hb-svg .a-cal-mo {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+.hb-b .hb-svg .a-glow { fill: rgba(239,68,68,.09); }
+.hb-b .hb-svg .a-ring { stroke: rgba(239,68,68,.18); }
+.hb-b .hb-svg .a-cal { fill: rgba(239,68,68,.07); stroke: rgba(220,38,38,.45); stroke-width: 1.5; }
+.hb-b .hb-svg .a-cal-line { stroke: rgba(220,38,38,.28); stroke-width: 1.4; }
+.hb-b .hb-svg .a-cal-pin { stroke: rgba(220,38,38,.42); stroke-width: 2; stroke-linecap: round; }
+.hb-b .hb-svg .a-cal-num { fill: #dc2626; }
+.hb-b .hb-svg .a-cal-mo { fill: rgba(220,38,38,.62); }
+.hb-b .hb-svg .a-pen { fill: rgba(220,38,38,.22); stroke: rgba(220,38,38,.42); stroke-width: 1.3; }
+.hb-b .hb-svg .a-check { stroke: rgba(220,38,38,.5); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.dark .hb-b .hb-svg .a-glow { fill: rgba(248,113,113,.11); }
+.dark .hb-b .hb-svg .a-ring { stroke: rgba(248,113,113,.2); }
+.dark .hb-b .hb-svg .a-cal { fill: rgba(248,113,113,.07); stroke: rgba(248,113,113,.45); }
+.dark .hb-b .hb-svg .a-cal-line { stroke: rgba(248,113,113,.3); }
+.dark .hb-b .hb-svg .a-cal-pin { stroke: rgba(248,113,113,.45); }
+.dark .hb-b .hb-svg .a-cal-num { fill: #f87171; }
+.dark .hb-b .hb-svg .a-cal-mo { fill: rgba(248,113,113,.62); }
+.dark .hb-b .hb-svg .a-pen { fill: rgba(248,113,113,.2); stroke: rgba(248,113,113,.42); }
+.dark .hb-b .hb-svg .a-check { stroke: rgba(248,113,113,.5); }
+
+/* ---------- 圆点 / 左右按钮 ---------- */
+.hb-dots { position: absolute; left: 22px; bottom: 11px; z-index: 2;
+  display: flex; align-items: center; gap: 5px; }
+.hb-dot { width: 5px; height: 5px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: #d5d9df; transition: width .3s cubic-bezier(.22,1,.36,1), background .24s; }
+.dark .hb-dot { background: #3a3f45; }
+.hb-dot:hover { background: #b6bcc5; }
+.dark .hb-dot:hover { background: #525b66; }
+.hb-dot.on { width: 16px; background: #3b82f6; }
+.hb-b-on .hb-dot.on { background: #dc2626; }
+.dark .hb-b-on .hb-dot.on { background: #f87171; }
+
+.hb-nav { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 2;
+  display: flex; flex-direction: column; gap: 6px; }
+.hb-nb { width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #e8eaed; background: #f8f9fb; color: #9ca3af;
+  transition: color .18s, border-color .18s, background .18s, transform .16s; }
+.dark .hb-nb { background: rgba(32,32,32,.92); border-color: #2a2a2a; color: #6b7280; }
+.hb-nb:hover { color: #2563eb; border-color: #bfdbfe; background: #fff; }
+.dark .hb-nb:hover { color: #93c5fd; border-color: #1e3a8a; background: #202020; }
+.hb-nb:active { transform: scale(.92); }
+.hb-nb svg { width: 13px; height: 13px; }
+
+/* ---------- 手机 ---------- */
+@media (max-width: 640px) {
+  .hb-slide { grid-template-columns: minmax(0,1fr) 92px; gap: 6px;
+    padding: 14px 12px 24px 14px; }
+  .hb-svg { width: 100%; height: auto; }
+  .hb-h { font-size: 16.5px; }
+  .hb-p { font-size: 10.5px; }
+  .hb-kick { font-size: 9px; letter-spacing: .1em; }
+  .hb-chips { gap: 4px; margin-top: 7px; }
+  /* 手机上不跟英文缩写挤一行：只留中文区名，六个区折成两行 */
+  .hb-chip { font-size: 9.5px; padding: 2.5px 6px; flex-shrink: 0; }
+  .hb-chip i { display: none; }
+  /* 副标题拆成两行（日期 / 科目），避免「150 分」的「分」被挤到下一行 */
+  .hb-p .hb-p1, .hb-p .hb-p2 { display: block; }
+  .hb-p .hb-pd { display: none; }
+  .hb-cta { font-size: 11px; padding: 6px 11px; margin-top: 8px; }
+  .hb-cd { max-width: none; margin-top: 7px; }
+  .hb-cd-n { font-size: 15px; }
+  .hb-nav, .hb-nb { display: none; }
+  .hb-dots { left: 14px; bottom: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-track, .hb-slide::after, .hb-cta, .hb-chip, .hb-nb, .hb-dot { transition: none !important; }
+  .hb-svg { animation: none !important; }
+}
+
+

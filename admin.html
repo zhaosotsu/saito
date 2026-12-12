@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Panel · zhaosotsu</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Segoe UI"','Roboto','"Helvetica Neue"','Arial','sans-serif']}}}}</script>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark');}catch(e){}</script>
+<script src="https://unpkg.com/wangeditor@4.7.15/dist/wangEditor.min.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e5e7eb; --line2:#f0f0f0; --shadow:0 10px 30px rgba(0,0,0,.06);
+    --txt:#111827; --dim:#6b7280; --accent:#3b82f6; --input:#ffffff; --hover:#f3f4f6;
+  }
+  .dark{
+    --bg:#121212; --card:#1a1a1a; --line:#232323; --line2:#1f1f1f; --shadow:0 12px 34px rgba(0,0,0,.5);
+    --txt:#f3f4f6; --dim:#9ca3af; --accent:#3b82f6; --input:#1e1e1e; --hover:#222;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(620px 420px at 18% 8%,rgba(59,130,246,.14),transparent 60%),
+               radial-gradient(540px 400px at 86% 88%,rgba(139,92,246,.10),transparent 60%)}
+  body.theme-anim,body.theme-anim *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);animation:fadeUp .5s cubic-bezier(.22,1,.36,1)}
+  .tag{font-size:10px;font-family:ui-monospace,monospace;padding:2px 8px;border-radius:4px;white-space:nowrap;border:1px solid var(--line);color:var(--dim)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:9px 16px;border-radius:9px;font-weight:500;cursor:pointer;border:0;transition:all .18s ease}
+  .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}.btn-ghost:hover{color:var(--txt);border-color:var(--dim)}
+  .btn-danger{background:transparent;border:1px solid rgba(248,113,113,.4);color:#f87171}.btn-danger:hover{background:rgba(248,113,113,.1)}
+  .input{width:100%;background:var(--input);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;color:var(--txt);transition:border-color .18s,box-shadow .18s}
+  .input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  /* ★ 必须写成 div.list-item：Tailwind CDN 里有个 display 工具类也叫 .list-item
+     （display:list-item），它后注入、特异性相同，会把这里的 flex 覆盖掉 ——
+     线上表现就是每个区块左边冒出一个小圆点、内部布局散架。
+     加元素前缀提高特异性，比它稳。 */
+  div.list-item{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:10px;border-bottom:1px solid var(--line2);transition:background .15s}
+  .list-item:hover{background:var(--hover)}
+  .list-item:last-child{border-bottom:none}
+  .stat{background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:20px;text-align:center;transition:transform .18s}
+  .stat:hover{transform:translateY(-2px)}
+  .field label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+  .list-tools{display:flex;gap:10px;margin-bottom:14px;align-items:center}
+  .list-tools .input{flex:1}
+  .list-item.col{flex-direction:column;align-items:stretch;gap:10px}
+  .row-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--line2)}
+  /* ★ 用户管理（2026-11-09）：只做 opacity / translateY 的轻量进入动画 + 骨架屏，
+     不动宽度 / 高度 / filter，避免后台中低端机上掉帧；系统开启「减少动态效果」时全部关掉。 */
+  @keyframes umIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes umShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+  .um-list > div,.um-detail > *{animation:umIn .22s cubic-bezier(.22,1,.36,1) both}
+  .um-list .list-item{transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+  .um-list .list-item:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .um-skel{height:64px;border-radius:10px;margin-bottom:10px;background:linear-gradient(90deg,var(--hover) 25%,var(--line2) 37%,var(--hover) 63%);background-size:400% 100%;animation:umShimmer 1.2s ease infinite}
+  .um-detail .btn{transition:transform .12s ease,background .18s ease,border-color .18s ease}
+  .um-detail .btn:active{transform:scale(.98)}
+  @media (prefers-reduced-motion: reduce){
+    .um-list > div,.um-detail > *,.um-skel{animation:none!important}
+    .um-list .list-item,.um-detail .btn{transition:none!important}
+    .um-list .list-item:hover{transform:none}
+  }
+  .cmt-detail{font-size:13px;color:var(--txt);padding:10px 2px 0}
+  .hidden{display:none}
+  
+  /* 侧栏（参考 DeepSeek 面板） */
+  .side{display:flex;flex-direction:column;font-size:14px}
+  .who{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;border-bottom:1px solid var(--line2);margin-bottom:12px}
+  .ava{width:40px;height:40px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,var(--accent),#8b5cf6)}
+  .wtxt{min-width:0}
+  .wname{font-weight:600;color:var(--txt)}
+  .wsub{font-size:12px;color:var(--dim);margin-top:2px}
+  .ops{display:flex;gap:8px;margin-bottom:12px}
+  .ops .op{flex:1;font-size:12px;padding:8px}
+  .nav-group{margin:10px 6px 6px;font-size:10px;font-family:ui-monospace,monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .side a{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:11px;background:var(--hover);color:var(--txt);font-weight:500;font-size:14px;cursor:pointer;margin-bottom:8px;border:1px solid transparent;transition:all .18s}
+  .side a:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.14);border-color:var(--accent)}
+  .side a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .side a .arr{color:var(--dim);font-size:13px;transition:all .16s}
+  .side a:hover .arr{transform:translateX(3px)}
+  .side a.on .arr{color:#fff}
+  .side-foot{display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line2)}
+  .side-foot .btn{flex:1;font-size:12px}
+  .sp{padding:14px;min-width:0}
+  .sp-user{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+  .sp-ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:0 0 auto}
+  .sp-name{font-weight:600;font-size:15px}
+  .sp-sub{font-size:12px;color:var(--dim);margin-top:2px}
+  .sp-actions{display:flex;gap:8px;margin-bottom:14px}
+  .sp-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;padding:9px 10px;border-radius:9px;background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;transition:all .16s}
+  .sp-btn:hover{color:var(--txt);border-color:var(--dim)}
+  .sp-group{margin:12px 4px 8px;font-size:10px;font-family:ui-monospace,monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .sp-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:11px 14px;border-radius:11px;background:color-mix(in srgb,var(--txt) 9%,transparent);border:1px solid color-mix(in srgb,var(--txt) 18%,transparent);color:var(--txt);font-weight:500;font-size:14px;cursor:pointer;margin-bottom:8px;transition:all .18s}
+  .sp-item:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.14)}
+  .sp-item.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sp-item .sp-arrow{color:var(--dim);font-size:15px;transition:all .16s}
+  .sp-item:hover .sp-arrow{transform:translateX(3px)}
+  .sp-item.on .sp-arrow{color:#fff}
+  .sp-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line2)}
+  .sp-foot .sp-btn{width:100%}
+
+  /* 面板动画 */
+  #panel{min-height:480px}
+  #panel.panel-in{animation:fadeUp .38s cubic-bezier(.22,1,.36,1)}
+
+  /* ===== 敏感词通报面板（assets/js/admin.js 的 moderationView · 2026-11-07 样式升级） =====
+     全部用 --line / --hover / --txt 等变量，明暗主题自动跟随；
+     左侧那条 3px 色条读 --st（ok=绿 / warn=琥珀 / off=灰 / bad=红），由卡片自己的 class 设。 */
+  .modp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .modp-title{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:.01em}
+  .modp-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.16);flex:0 0 auto}
+  .modp-sub{font-size:11px;font-family:ui-monospace,monospace;color:var(--dim);line-height:1.75;margin-top:6px;max-width:64ch}
+  .modp-acts{display:flex;gap:8px;flex-shrink:0}
+
+  /* 通道状态卡 */
+  .modp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+  .modp-card{position:relative;padding:13px 15px 13px 17px;border:1px solid var(--line);border-radius:12px;background:var(--hover);overflow:hidden;transition:border-color .18s,transform .18s}
+  .modp-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--st,var(--line))}
+  .modp-card:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--st,var(--accent)) 40%,var(--line))}
+  .modp-card.ok{--st:#10b981}.modp-card.warn{--st:#f59e0b}.modp-card.off{--st:var(--line)}
+  .modp-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--txt)}
+  .modp-ico{display:inline-flex;width:16px;height:16px;color:var(--st,var(--dim));flex:0 0 auto}
+  .modp-ico svg{width:100%;height:100%}
+  .modp-badge{margin-left:auto;font-size:10px;font-family:ui-monospace,monospace;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .modp-badge.ok{color:#10b981;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.1)}
+  .modp-badge.warn{color:#b45309;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.12)}
+  .dark .modp-badge.warn{color:#fbbf24}
+  .modp-badge.bad{color:#ef4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.09)}
+  .modp-kv{font-size:11px;font-family:ui-monospace,monospace;color:var(--dim);line-height:1.75;margin-top:6px;word-break:break-all}
+  .modp-kv b{color:var(--txt);font-weight:500}
+
+  /* 提示条（tips / 错误） */
+  .modp-tip{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;margin-bottom:12px;border-radius:11px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.07);font-size:12px;line-height:1.75;color:#b45309}
+  .dark .modp-tip{color:#fbbf24;border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.09)}
+  .modp-tip>svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px}
+  .modp-tip>div>div+div{margin-top:6px}
+  .modp-tip.bad{color:#ef4444;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.07)}
+  .dark .modp-tip.bad{color:#f87171}
+
+  /* 分区卡片（词库 / 记录） */
+  .modp-sec{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--card)}
+  .modp-sec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--line2);background:var(--hover)}
+  .modp-sec-t{font-size:13px;font-weight:600;color:var(--txt)}
+  .modp-sec-b{padding:14px 16px}
+  .modp-pill{font-size:10px;font-family:ui-monospace,monospace;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .modp-pill.warn{color:#b45309;border-color:rgba(245,158,11,.4)}
+  .dark .modp-pill.warn{color:#fbbf24}
+  .modp-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-family:ui-monospace,monospace;color:var(--dim);margin-bottom:6px}
+  .modp-ta{width:100%;display:block;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;font-family:ui-monospace,monospace;line-height:1.8;color:var(--txt);resize:vertical;transition:border-color .18s,box-shadow .18s}
+  .modp-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  .modp-rows{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .modp-rows .btn:disabled{opacity:.6;cursor:default;transform:none}
+  .modp-rows .modp-out{flex:1 1 100%;min-height:0}
+  .modp-out{font-size:12px;font-family:ui-monospace,monospace;color:var(--dim);line-height:1.7;word-break:break-word}
+
+  /* 通报记录时间线 */
+  .modp-log{display:flex;flex-direction:column;gap:8px}
+  .modp-item{position:relative;padding:11px 14px 11px 17px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--txt) 4%,transparent);transition:border-color .18s,background .18s}
+  .modp-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--st,var(--line))}
+  .modp-item.ok{--st:#10b981}.modp-item.bad{--st:#ef4444}
+  .modp-item:hover{border-color:color-mix(in srgb,var(--st,var(--accent)) 40%,var(--line));background:var(--hover)}
+  .modp-item-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .modp-kind{font-size:10px;font-family:ui-monospace,monospace;padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .modp-words{font-size:13px;font-weight:600;color:var(--txt);word-break:break-word}
+  .modp-when{font-size:10px;font-family:ui-monospace,monospace;color:var(--dim);white-space:nowrap}
+  .modp-item-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+  .modp-item-end .modp-badge{margin-left:0}
+  .modp-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;font-family:ui-monospace,monospace;color:var(--dim);margin-top:6px;word-break:break-all}
+  .modp-ex{font-size:12px;line-height:1.8;color:var(--txt);margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--txt) 5%,transparent);white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto}
+  .modp-err{font-size:11px;font-family:ui-monospace,monospace;color:#ef4444;margin-top:7px;word-break:break-all}
+  .modp-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 10px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
+  .modp-empty>svg{width:26px;height:26px;opacity:.45}
+
+  /* 加载骨架 */
+  @keyframes modpPulse{0%,100%{opacity:.5}50%{opacity:.95}}
+  .modp-skel{background:var(--hover);border:1px solid var(--line);border-radius:12px;animation:modpPulse 1.3s ease-in-out infinite}
+
+  /* ===== 站点情报面板（assets/js/admin.js 的 digestView）=====
+     复用上面的 .modp-* 体系，这里只补自动开关行 / 发送按钮组 / 预览框。 */
+  .dgp-auto{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+  .dgp-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);cursor:pointer;user-select:none}
+  .dgp-check input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .dgp-hour{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-family:ui-monospace,monospace;color:var(--dim)}
+  .dgp-hour .input{width:74px;padding:7px 9px;font-size:13px;text-align:center}
+  .dgp-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .dgp-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
+  .dgp-preview{min-height:150px;max-height:320px}
+  #dg-out:empty{display:none}
+
+  /* 站点没有全局 box-sizing（跟前台一样）：带 padding / border 又写了 width:100% 的块
+     在窄屏会往右溢出 —— 这块面板统一显式声明一次。 */
+  .modp-head,.modp-grid,.modp-card,.modp-tip,.modp-sec,.modp-sec-h,.modp-sec-b,
+  .modp-item,.modp-ta,.modp-rows,.modp-out,.modp-skel{box-sizing:border-box}
+
+  @media (max-width:640px){
+    .modp-grid{grid-template-columns:1fr}
+    .modp-acts{width:auto;margin-left:auto}
+    .modp-item-end{width:100%;margin-left:0;justify-content:flex-start}
+  }
+
+  /* 编辑器（wangEditor · 与前台一致） */
+  #ed-content{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--input)}
+  #ed-content .w-e-toolbar{background:var(--card)!important;border-bottom:1px solid var(--line)!important}
+  #ed-content .w-e-toolbar .w-e-menu{color:var(--dim)}
+  #ed-content .w-e-toolbar .w-e-menu:hover{background:var(--hover)}
+  #ed-content .w-e-text-container{background:var(--input)!important;border:none!important;height:360px!important;max-height:360px!important;min-height:360px!important;overflow-y:auto!important}
+  #ed-content .w-e-text{min-height:360px!important;color:var(--txt)!important;font-size:15px;line-height:1.9}
+  #ed-content .w-e-text p,#ed-content .w-e-text h1,#ed-content .w-e-text h2,#ed-content .w-e-text h3,
+  #ed-content .w-e-text li,#ed-content .w-e-text blockquote,#ed-content .w-e-text td{color:var(--txt)!important}
+  #ed-content .w-e-text blockquote{border-left:3px solid var(--accent);padding:.6rem 1rem;color:var(--dim)!important}
+  #ed-content .w-e-text pre{background:#0d0d0d!important;color:#e5e7eb!important;border-radius:10px;padding:1rem}
+  #ed-content .w-e-text img{max-width:100%;height:auto;border-radius:12px}
+</style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+<!-- 顶栏 -->
+<header class="fixed top-0 w-full z-50 backdrop-blur-md border-b" style="background:color-mix(in srgb,var(--bg) 88%,transparent);border-color:var(--line)">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <a href="/" class="text-xl font-bold tracking-widest flex items-center gap-2">
+      <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+    </a>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="hidden sm:inline text-[11px] font-mono" style="color:var(--dim)">Admin</span>
+      <button id="themeToggle" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-colors" style="background:var(--hover);color:var(--dim)"><span class="hidden dark:inline">ダーク</span><span class="dark:hidden">ライト</span></button>
+      <button id="logoutBtn" onclick="logout()" title="退出登录" style="display:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);color:var(--dim);background:transparent;cursor:pointer;transition:all .16s">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-8 w-full flex-grow">
+
+  <!-- 登录卡片 -->
+  <div id="login" class="card max-w-sm mx-auto mt-14" style="padding:34px 30px">
+    <div class="flex items-center gap-3 mb-7">
+      <span class="w-3.5 h-3.5 bg-blue-500 rounded-full"></span>
+      <span class="font-bold tracking-widest">zhaosotsu.com</span>
+    </div>
+    <h1 class="text-2xl font-bold leading-tight">后台管理</h1>
+    <p class="text-sm mt-2 mb-7" style="color:var(--dim)">欢迎回来，请输入管理密码</p>
+    <label class="block text-xs mb-2" style="color:var(--dim)">管理员密码</label>
+    <input type="text" name="username" value="admin" autocomplete="username" tabindex="-1" aria-hidden="true"
+           style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <input id="pass" name="password" type="password" class="input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="cf-turnstile mt-4" data-sitekey="0x4AAAAAAEfLbMpxv0Bmrfzz" data-theme="auto" data-callback="onTurnstile"></div>
+    <button class="btn btn-primary w-full mt-5" onclick="doLogin()">登 录</button>
+    <div class="text-sm text-red-400 mt-4 text-center min-h-[18px]" id="msg"></div>
+    <div class="mt-6 pt-5 border-t text-center" style="border-color:var(--line2)">
+      <a href="/" class="text-[11px] font-mono hover:text-blue-400" style="color:var(--dim)">返回站点 →</a>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="main" class="hidden">
+    <div class="card flex items-center justify-between px-6 py-4 mb-5">
+      <b class="text-base tracking-wide">后台 · 内容管理</b>
+      <span class="text-[11px] font-mono" style="color:var(--dim)">ADMIN CONSOLE</span>
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-5">
+      <!-- 左侧面板（DeepSeek 风格） -->
+      <nav class="sp card p-3 md:w-60 shrink-0" id="navs">
+        <div class="sp-user">
+          <div class="sp-ava" style="background-image:url('/assets/img/mascot-192.jpg');background-size:cover;background-position:center"></div>
+          <div class="sp-info"><div class="sp-name">管理员</div><div class="sp-sub">欢迎回来</div></div>
+        </div>
+
+        <div class="sp-actions">
+          <button class="sp-btn" onclick="nav('article')">＋ 新建文章</button>
+          <button class="sp-btn" onclick="nav('article');setTimeout(function(){var s=document.getElementById('art-search');if(s)s.focus();},150)">搜索</button>
+        </div>
+
+        <div class="sp-group">内容</div>
+        <button class="sp-item on" data-m="article"><span class="sp-label">文章管理</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="comment"><span class="sp-label">评论管理</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="setting"><span class="sp-label">站点设置</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="changelog"><span class="sp-label">更新日志</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="study"><span class="sp-label">学习记录</span><span class="sp-arrow">›</span></button>
+
+        <div class="sp-group">系统</div>
+        <button class="sp-item" data-m="user"><span class="sp-label">用户管理</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="stats"><span class="sp-label">数据统计</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="visits"><span class="sp-label">访客记录</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="ipban"><span class="sp-label">IP 封禁</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="moderation"><span class="sp-label">敏感词通报</span><span class="sp-arrow">›</span></button>
+        <button class="sp-item" data-m="digest"><span class="sp-label">站点情报</span><span class="sp-arrow">›</span></button>
+
+        <div class="sp-foot">
+          <button class="sp-btn" onclick="logout()">退出登录</button>
+        </div>
+      </nav>
+
+      <!-- 右侧内容 -->
+      <section class="card flex-1 p-6 min-h-[480px]"><div id="panel"></div></section>
+    </div>
+  </div>
+
+</main>
+
+<footer class="w-full text-center py-6 flex flex-col items-center gap-2" style="color:var(--dim)">
+  <div class="text-[11px] font-mono">© 2026 zhaosotsu.com</div>
+  <div class="text-[11px] font-mono">后台管理 · ADMIN CONSOLE</div>
+</footer>
+
+<script src="/assets/js/study-admin.js"></script>
+<script src="/assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfume TXT → Notion CSV Converter</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;max-width:900px;margin:0 auto;padding:30px 20px;background:#121212;color:#e5e5e5;min-height:100vh}
+h1{font-size:22px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+h1 span{background:#3b82f6;width:6px;height:24px;border-radius:3px;display:inline-block}
+.sub{color:#9ca3af;font-size:13px;margin-bottom:24px}
+.card{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:14px;margin-bottom:12px;color:#ccc}
+.upload-area{border:2px dashed #444;border-radius:10px;padding:40px 20px;text-align:center;cursor:pointer;transition:all .3s}
+.upload-area:hover,.upload-area.dragover{border-color:#3b82f6;background:rgba(59,130,246,.08)}
+.upload-area svg{width:40px;height:40px;color:#666;margin-bottom:10px}
+.upload-area p{font-size:14px;color:#999}
+.upload-area .hint{font-size:11px;color:#666;margin-top:6px}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.btn{background:#3b82f6;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer;transition:all .2s;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#2563eb;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.green{background:#22c55e}.btn.green:hover{background:#16a34a}
+.btn.gray{background:#555}.btn.gray:hover{background:#666}
+.stats{font-size:12px;color:#9ca3af;margin:10px 0;padding:8px 12px;background:rgba(59,130,246,.1);border-radius:6px;border:1px solid rgba(59,130,246,.2);display:none}
+.stats b{color:#60a5fa}
+.step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;color:#aaa;font-size:13px}
+.step-num{width:24px;height:24px;border-radius:50%;background:#333;color:#666;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.step.active .step-num{background:#3b82f6;color:white}
+.step.done .step-num{background:#22c55e;color:white}
+.step.done{color:#22c55e}
+.file-name{font-size:12px;color:#22c55e;margin-top:8px;display:none}
+#preview{width:100%;background:#2a2a2a;color:#e5e5e5;border:1px solid #444;border-radius:8px;padding:12px;font-size:12px;font-family:'Courier New',monospace;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all;display:none}
+.file-input{display:none}
+</style>
+</head>
+<body>
+
+<h1><span></span> Perfume 歌詞 → Notion 转换器</h1>
+<p class="sub">把 Perfume_Lyrics.txt 转成 CSV，直接导入 Notion 数据库</p>
+
+<div class="step active" id="s1"><div class="step-num">1</div><div><b style="color:#e5e5e5;">上传 TXT</b><br><span style="font-size:12px;color:#888;">选择 Perfume_Lyrics.txt</span></div></div>
+<div class="step" id="s2"><div class="step-num">2</div><div><b style="color:#e5e5e5;">解析 & 转换</b><br><span style="font-size:12px;color:#888;">提取歌曲、歌词、专辑信息</span></div></div>
+<div class="step" id="s3"><div class="step-num">3</div><div><b style="color:#e5e5e5;">导入 Notion</b><br><span style="font-size:12px;color:#888;">下载 CSV → Notion → Import</span></div></div>
+
+<div class="card">
+  <div class="upload-area" id="dropZone">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p>点击上传 或 拖拽文件到这里</p>
+    <p class="hint">支持 .txt 文件（Perfume_Lyrics.txt）</p>
+    <input type="file" id="fileInput" accept=".txt" class="file-input">
+  </div>
+  <div class="file-name" id="fileName">✅ 已选择：<span></span></div>
+</div>
+
+<div class="btn-group">
+  <button class="btn" id="convertBtn" disabled>🔄 转换为 CSV</button>
+  <button class="btn green" id="dlBtn" style="display:none">⬇️ 下载 CSV</button>
+  <button class="btn gray" id="copyBtn" style="display:none">📋 复制 CSV</button>
+</div>
+
+<div class="stats" id="stats"></div>
+<div id="preview"></div>
+
+<div class="card" id="guide" style="display:none;border-color:#1e40af;">
+  <h3 style="color:#60a5fa;">📘 导入 Notion</h3>
+  <ol style="font-size:13px;color:#aaa;line-height:2;padding-left:20px;">
+    <li>Notion → 新建 Database（Full page）</li>
+    <li>右上角 <b style="color:#e5e5e5;">···</b> → <b style="color:#e5e5e5;">Import</b> → <b style="color:#e5e5e5;">CSV</b></li>
+    <li>选择下载的 <code style="color:#22c55e;">perfume_lyrics_for_notion.csv</code></li>
+    <li>把 <b>Album</b> 字段改为 <b>Select</b>，<b>AlbumId</b> / <b>Track</b> 改为 <b>Number</b></li>
+    <li>🎉 完成！</li>
+  </ol>
+</div>
+
+<script>
+const dropZone=document.getElementById('dropZone'),fileInput=document.getElementById('fileInput'),fileName=document.getElementById('fileName'),convertBtn=document.getElementById('convertBtn'),dlBtn=document.getElementById('dlBtn'),copyBtn=document.getElementById('copyBtn'),stats=document.getElementById('stats'),preview=document.getElementById('preview'),guide=document.getElementById('guide');
+const steps=[document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3')];
+let rawText='',csvData='';
+dropZone.onclick=()=>fileInput.click();
+dropZone.ondragover=e=>{e.preventDefault();dropZone.classList.add('dragover')};
+dropZone.ondragleave=()=>dropZone.classList.remove('dragover');
+dropZone.ondrop=e=>{e.preventDefault();dropZone.classList.remove('dragover');if(e.dataTransfer.files.length)loadFile(e.dataTransfer.files[0])};
+fileInput.onchange=()=>{if(fileInput.files.length)loadFile(fileInput.files[0])};
+
+function loadFile(f){
+  if(!f.name.endsWith('.txt')){alert('请选 .txt 文件');return}
+  var r=new FileReader();
+  r.onload=function(e){
+    rawText=e.target.result;
+    fileName.querySelector('span').textContent=f.name+' ('+(rawText.length/1024|0)+'KB)';
+    fileName.style.display='block';convertBtn.disabled=false;
+    steps[0].classList.remove('active');steps[0].classList.add('done');
+    steps[1].classList.add('active');
+  };
+  r.readAsText(f);
+}
+
+function esc(v){
+  if(v==null)return '';
+  v=String(v);
+  if(v.indexOf(',')>-1||v.indexOf('"')>-1||v.indexOf('\n')>-1||v.indexOf('\r')>-1)
+    return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+
+convertBtn.onclick=function(){
+  if(!rawText.trim()){alert('请先上传文件');return}
+  var lines=rawText.split('\n'),rows=[],album='',year='',aid=0,tn=0,song=null,buf=[],collect=false,cnt=0,skip=0;
+  rows.push(['Name','Album','AlbumId','Year','Credits','Lyrics','Track']);
+  for(var i=0;i<lines.length;i++){
+    var l=lines[i].trim();
+    if(!l||l[0]=='='||l.indexOf('【凡例】')>-1||l.indexOf('★ =')>-1||l.indexOf('- =')>-1||l.indexOf('総エントリ')>-1||l.indexOf('うち歌詞')>-1||l.indexOf('オリジナル')>-1||l.indexOf('作詞作曲')>-1||l.indexOf('例外')>-1||l.indexOf('集計')>-1)continue;
+    var am=l.match(/^【(\d+)】(.+?)$/);
+    if(am){
+      if(song&&buf.length){rows.push([song[0],song[1],song[2],song[3],song[4],buf.join('\n'),song[6]]);buf=[];cnt++}
+      aid=parseInt(am[1]);album=am[2].trim().replace(/[（(].*?[）)]/g,'').trim();
+      var ym=l.match(/(\d{4})/);year=ym?ym[1]:'';tn=0;song=null;collect=false;continue;
+    }
+    var sm=l.match(/^□\s+(.+?)(?:\s+[★\-\u25c6])/);
+    if(sm){
+      if(song&&buf.length){rows.push([song[0],song[1],song[2],song[3],song[4],buf.join('\n'),song[6]]);buf=[];cnt++}
+      tn++;var name=sm[1].trim();
+      if(name.indexOf('インスト')>-1||name==='Plasma'||name==='システムリブート'){
+        rows.push([name,album,aid,year,'インスト (歌詞なし)','',tn]);song=null;skip++;continue;
+      }
+      var si=l.indexOf('★'),cred='';
+      if(si>-1)cred=l.substring(si+1).replace(/^[\s\-★]+/,'').trim();
+      song=[name,album,aid,year,cred,'',tn];collect=true;continue;
+    }
+    if(collect&&song&&l&&l[0]!='□'&&l[0]!='【'&&l[0]!='=')buf.push(l);
+  }
+  if(song&&buf.length){rows.push([song[0],song[1],song[2],song[3],song[4],buf.join('\n'),song[6]]);cnt++}
+  csvData='';
+  for(var r=0;r<rows.length;r++){for(var c=0;c<rows[r].length;c++){csvData+=esc(rows[r][c]);if(c<rows[r].length-1)csvData+=','}csvData+='\n'}
+  preview.textContent=csvData.substring(0,500)+'\n\n... (全 '+csvData.length+' 字符)';
+  preview.style.display='block';stats.style.display='block';
+  stats.innerHTML='🎉 <b>'+cnt+'</b> 首歌曲 · <b>'+aid+'</b> 张专辑 · <b>'+skip+'</b> 首インスト · CSV <b>'+(csvData.length/1024|0)+'KB</b>';
+  dlBtn.style.display='inline-flex';copyBtn.style.display='inline-flex';guide.style.display='block';
+  steps[1].classList.remove('active');steps[1].classList.add('done');steps[2].classList.add('active');
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+};
+
+dlBtn.onclick=function(){
+  if(!csvData)return;
+  var blob=new Blob(['\uFEFF'+csvData],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perfume_lyrics_for_notion.csv';a.click();
+};
+
+copyBtn.onclick=function(){
+  if(!csvData)return;
+  navigator.clipboard.writeText(csvData).then(function(){copyBtn.innerHTML='✅ 已复制';setTimeout(function(){copyBtn.innerHTML='📋 复制 CSV'},2000)});
+};
+</script>
+</body>
+</html>

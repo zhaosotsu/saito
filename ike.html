@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ikemen Ranking | zhaosotsu.com</title>
+    <link rel="icon" href="./gemini-svg.svg" type="image/svg+xml">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="./assets/css/ike.css">
+</head>
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+    <!-- ============================ 百科弹窗 ============================ -->
+    <div id="wiki-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onclick="ikeCloseWikiModal()"></div>
+        <div class="relative bg-white dark:bg-[#1a1a1a] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="wiki-modal-content">
+            <div class="px-6 py-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <span class="text-xl">🗞</span> 想了解更多惹~
+                    </h3>
+                    <button onclick="ikeCloseWikiModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">貌似要查一查这个：<strong id="wiki-keyword-display" class="text-blue-600 dark:text-blue-400 px-1"></strong></p>
+
+                <!-- 两列网格布局，限制高度可滚动 -->
+                <div id="link-socials" class="grid grid-cols-2 gap-2 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1 pb-2">
+                    <!-- JS 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================ HEADER ============================ -->
+    <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+            <a href="/" class="text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 cursor-pointer">
+                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+            </a>
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono text-gray-400 dark:text-gray-500 hidden sm:block">Ikemen Ranking</span>
+                <button id="themeToggle" class="p-2.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0" title="切换主题">
+                    <span id="themeIcon" class="text-sm block">ライト</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================ MAIN ============================ -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-24 flex-grow space-y-8 w-full">
+
+        <!-- 顶部英雄区 -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-[#0f172a] dark:to-[#1e1b4b] rounded-2xl p-8 sm:p-10 border border-blue-100 dark:border-indigo-900/40">
+            <div class="sparkle-dot"></div>
+            <div class="sparkle-dot"></div>
+            <div class="sparkle-dot"></div>
+            <div class="sparkle-dot"></div>
+            <div class="sparkle-dot"></div>
+
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl">IKE</span>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-wide text-gray-900 dark:text-white">
+                        イケメンランキング
+                    </h1>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-mono mb-6">
+                    Ikemen Ranking ·  <span id="update-time" class="text-blue-600 dark:text-blue-400">...</span>
+                </p>
+
+                <!-- 统计数据 -->
+                <div id="stats-bar" class="flex flex-wrap gap-4 text-xs font-mono">
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">トータル</span>
+                        <span id="total-count" class="ml-2 font-bold text-gray-800 dark:text-gray-200">0</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">Ａ＋</span>
+                        <span id="count-rank-1" class="ml-2 font-bold text-amber-600 dark:text-amber-400">0</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">Ａ</span>
+                        <span id="count-rank-2" class="ml-2 font-bold text-purple-600 dark:text-purple-400">0</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">Ｂ</span>
+                        <span id="count-rank-3" class="ml-2 font-bold text-blue-600 dark:text-blue-400">0</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">Ｃ</span>
+                        <span id="count-rank-4" class="ml-2 font-bold text-green-600 dark:text-green-400">0</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white/60 dark:bg-[#1e1e1e]/60 rounded-lg border border-gray-200 dark:border-gray-700/50 backdrop-blur">
+                        <span class="text-gray-400 dark:text-gray-500">Ｅ</span>
+                        <span id="count-rank-5" class="ml-2 font-bold text-red-600 dark:text-red-400">0</span>
+                    </div>
+                </div>
+
+                <!-- 搜索 + 随机翻牌 -->
+                <div class="flex flex-wrap gap-2 mt-6">
+                    <input type="text" id="rankSearch" placeholder="サーチしてね"
+                           class="flex-1 min-w-[180px] bg-white/70 dark:bg-[#1e1e1e]/70 border border-gray-300 dark:border-gray-600 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-200">
+                    <button id="randomPick" class="px-5 py-2 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white text-sm font-bold rounded-full transition-all active:scale-95 shadow-md shadow-blue-500/20">
+                        ランダム
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 排名主体 -->
+        <div id="ranking-flow" class="space-y-5">
+            <div class="text-center py-12 text-xs font-mono text-gray-400 dark:text-gray-500">
+                <span class="inline-block animate-bounce mr-2">🤗</span>加载中...
+            </div>
+        </div>
+
+        <!-- 无结果提示 -->
+        <div id="no-rank-results" class="hidden text-center py-12 text-gray-400 dark:text-gray-500 font-mono text-sm">
+            [ 404 NOT FOUND ] 查无此人惹 💅
+        </div>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <!-- 模块入口：只需引入这一个 JS -->
+    <script type="module" src="./assets/js/ike/ike-app.js"></script>
+    <script src="assets/js/footer.js"></script>
+</body>
+</html>

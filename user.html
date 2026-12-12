@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>用户主页 | zhaosotsu.com</title>
+  <link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+
+  <style>.hidden{display:none}</style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: [
+        '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial',
+        '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"微软雅黑"',
+        '"Noto Sans CJK SC"', 'Meiryo', 'system-ui', 'sans-serif'
+      ] } } }
+    };
+  </script>
+
+  <style>
+    body{ -webkit-font-smoothing: antialiased; }
+
+    /* ===== B 站式个人空间（2026-11-07 重做） ===== */
+    .u-hero{ background:#fff; border:1px solid #e5e7eb; border-radius:18px; overflow:hidden;
+      box-shadow:0 1px 2px rgba(16,24,40,.04); margin-bottom:24px; }
+    .dark .u-hero{ background:#1a1a1a; border-color:#262626; }
+
+    .u-cover{ height:150px; background-size:cover; background-position:center;
+      background-image:linear-gradient(120deg,#dbeafe,#eff6ff 48%,#f5f3ff); position:relative; }
+    .dark .u-cover{ background-image:linear-gradient(120deg,#132033,#1b1b2e 55%,#2a1f33); }
+    @media (min-width:640px){ .u-cover{ height:190px; } }
+    /* 底部压一点暗，头像和封面交界处不刺眼 */
+    .u-cover::after{ content:''; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.16)); }
+
+    .u-hero-in{ padding:0 18px 18px; }
+    @media (min-width:640px){ .u-hero-in{ padding:0 26px 22px; } }
+
+    .u-hero-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .u-ava{ width:84px; height:84px; border-radius:50%; object-fit:cover; flex-shrink:0;
+      margin-top:-42px; border:4px solid #fff; background:#e5e7eb;
+      box-shadow:0 2px 10px rgba(0,0,0,.16); position:relative; z-index:1; }
+    .dark .u-ava{ border-color:#1a1a1a; }
+    @media (min-width:640px){ .u-ava{ width:96px; height:96px; margin-top:-52px; } }
+
+    .u-actions{ display:flex; gap:8px; padding-top:12px; flex-wrap:wrap; justify-content:flex-end; }
+    .u-btn{ display:inline-flex; align-items:center; justify-content:center; gap:5px;
+      height:34px; padding:0 18px; border-radius:8px; font-size:13px; font-weight:600;
+      font-family:inherit; cursor:pointer; border:1px solid transparent; white-space:nowrap;
+      transition:background .18s, border-color .18s, color .18s, transform .16s; }
+    .u-btn:active{ transform:scale(.97); }
+    .u-btn.primary{ background:#3b82f6; color:#fff; }
+    .u-btn.primary:hover{ background:#2563eb; }
+    .u-btn.ghost{ background:#f1f2f3; color:#18191c; border-color:#e5e7eb; }
+    .u-btn.ghost:hover{ background:#e5e7eb; }
+    .dark .u-btn.ghost{ background:#232323; color:#e5e7eb; border-color:#2e2e2e; }
+    .dark .u-btn.ghost:hover{ background:#2c2c2c; }
+
+    .u-name-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .u-name{ margin:0; font-size:20px; line-height:1.3; font-weight:700; color:#18191c;
+      max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dark .u-name{ color:#f3f4f6; }
+    .u-lv{ font-size:10px; font-weight:800; letter-spacing:.04em; color:#3b82f6;
+      background:rgba(59,130,246,.1); border-radius:4px; padding:2px 6px;
+      font-family:ui-monospace,monospace; }
+    .dark .u-lv{ color:#60a5fa; background:rgba(96,165,250,.14); }
+    .u-vtag{ font-size:10px; font-weight:700; color:#fff; background:#1DA1F2; border-radius:4px; padding:2px 6px; }
+    .u-btag{ font-size:10px; font-weight:700; color:#fff; background:#9ca3af; border-radius:4px; padding:2px 6px; }
+
+    .u-bio{ margin:9px 0 0; font-size:13px; line-height:1.7; color:#4b5563;
+      white-space:pre-wrap; word-break:break-word; }
+    .dark .u-bio{ color:#cbd5e1; }
+    .u-bio.empty{ color:#9ca3af; font-size:12px; }
+
+    /* 数据条：B 站是「关注 / 粉丝 / 获赞」，我们是「评论 / 文章 / 获赞」 */
+    .u-stats{ display:flex; gap:28px; margin-top:16px; }
+    .u-stat{ display:flex; align-items:baseline; gap:6px; }
+    .u-stat b{ font-size:18px; font-weight:700; color:#18191c; line-height:1; font-variant-numeric:tabular-nums; }
+    .dark .u-stat b{ color:#f3f4f6; }
+    .u-stat span{ font-size:12px; color:#9ca3af; }
+
+    .u-meta{ margin-top:14px; font-size:11px; font-family:ui-monospace,monospace; color:#9ca3af; }
+    .u-exp{ margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .u-exp-bar{ flex:1; min-width:120px; max-width:260px; height:4px; border-radius:999px; background:#eef0f3; overflow:hidden; }
+    .dark .u-exp-bar{ background:#262626; }
+    .u-exp-bar i{ display:block; height:100%; background:#3b82f6; border-radius:999px; transition:width .6s; }
+    .u-exp-t{ font-size:10px; color:#9ca3af; font-family:ui-monospace,monospace; }
+
+    /* 内容卡片（文章 / 评论） */
+    .u-item{ background:#fff; border:1px solid #e9ebee; border-radius:12px;
+      box-shadow:none; transition:border-color .18s, background .18s; }
+    .dark .u-item{ background:#1a1a1a; border-color:#262626; }
+    .u-item:hover{ border-color:#cfd8e3; background:#fcfcfd; }
+    .dark .u-item:hover{ border-color:#333; background:#1e1e1e; }
+    a.u-item{ text-decoration:none; display:flex; }
+    /* 文章列表的 NO. 编号（B 站投稿列表那种小灰块） */
+    .u-no{ flex-shrink:0; min-width:48px; text-align:center; font-family:ui-monospace,monospace;
+      font-size:11px; color:#9ca3af; background:#f5f6f8; border-radius:5px; padding:3px 6px; }
+    .dark .u-no{ background:#242424; color:#6b7280; }
+
+    /* B 站式下划线 Tab */
+    .u-tabs{ display:flex; gap:26px; border-bottom:1px solid #e5e7eb; margin-bottom:16px; }
+    .dark .u-tabs{ border-color:#262626; }
+    .u-tab{ position:relative; padding:0 0 11px; font-size:14px; font-weight:600;
+      color:#6b7280; background:none; border:0; cursor:pointer; font-family:inherit;
+      transition:color .18s; }
+    .u-tab:hover{ color:#18191c; }
+    .dark .u-tab:hover{ color:#e5e7eb; }
+    .u-tab.on{ color:#18191c; }
+    .dark .u-tab.on{ color:#fff; }
+    .u-tab.on::after{ content:''; position:absolute; left:50%; transform:translateX(-50%);
+      bottom:-1px; width:26px; height:3px; border-radius:3px; background:#3b82f6; }
+    .u-tab em{ font-style:normal; font-size:11px; font-weight:600; margin-left:5px; color:#9ca3af; }
+    .u-tab.on em{ color:#3b82f6; }
+
+    /* 「查看更多评论」/ 错误重试 */
+    .u-more{ display:block; width:100%; padding:11px; margin-top:2px;
+      font-size:12px; font-weight:600; color:#3b82f6; cursor:pointer; font-family:inherit;
+      background:transparent; border:1px dashed rgba(59,130,246,.45); border-radius:14px;
+      transition:background .18s, border-color .18s, transform .18s; }
+    .u-more:hover{ background:rgba(59,130,246,.06); border-color:#3b82f6; }
+    .u-more:active{ transform:scale(.99); }
+    .dark .u-more{ color:#60a5fa; border-color:rgba(96,165,250,.4); }
+    .dark .u-more:hover{ background:rgba(96,165,250,.1); }
+
+    /* 评论被截断时的「查看全文」 */
+    .u-full{ font-size:11px; font-weight:600; color:#3b82f6; text-decoration:none; }
+    .u-full:hover{ text-decoration:underline; }
+    .dark .u-full{ color:#60a5fa; }
+
+    /* 骨架屏：不依赖 Tailwind 的 animate-pulse，方便 reduced-motion 一键关掉 */
+    @keyframes uPulse{ 0%,100%{opacity:.5} 50%{opacity:1} }
+    .u-sk{ background:#e5e7eb; border-radius:12px; animation:uPulse 1.4s ease-in-out infinite; }
+    .dark .u-sk{ background:#242424; }
+
+    @keyframes uIn{ from{opacity:0;translate:0 8px} to{opacity:1;translate:0 0} }
+    .u-anim{ animation:uIn .34s cubic-bezier(.22,1,.36,1) both; }
+    @media (prefers-reduced-motion: reduce){
+      .u-anim{ animation:none!important; }
+      .u-sk{ animation:none!important; opacity:.7; }
+      .u-tab,.u-item,.u-more{ transition:none!important; }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+  <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
+      <a href="/" class="text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 no-underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+      </a>
+      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替 / 切换主题">
+          <span id="themeIcon" class="hidden"></span>
+          <span class="dark:hidden">ライト</span>
+          <span class="hidden dark:inline">ダーク</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="u-root" class="max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-24 flex-grow w-full">
+    <p class="text-center text-xs font-mono text-gray-400 dark:text-gray-600 py-20">加载中…</p>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/assets/js/theme.js?v=20261116a"></script>
+  <script src="/assets/js/track.js"></script>
+  <script src="/assets/js/profile.js"></script>
+  <script src="/assets/js/account.js"></script>
+  <!-- ★ 2026-11-07：这里以前漏了 footer.js，导致 <div id="site-footer"> 一直是空的 -->
+  <script src="/assets/js/footer.js"></script>
+  <script src="/assets/js/user.js"></script>
+<script src="/assets/js/refs.js"></script>
+</body>
+</html>

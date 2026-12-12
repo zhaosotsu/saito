@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KASHI / 歌詞 — Perfume | zhaosotsu.com</title>
+<meta name="description" content="Perfume 全曲歌詞（日文原文），附詞曲作者、tie-up 與發行資訊；對應站內 Perfume 百科條目與事件年表。">
+<link rel="canonical" href="https://zhaosotsu.com/kashi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zhaosotsu.com/kashi">
+<meta property="og:title" content="KASHI / 歌詞 — Perfume">
+<meta property="og:description" content="Perfume 全曲歌詞，附詞曲作者、tie-up 與發行資訊。">
+<meta property="og:image" content="https://zhaosotsu.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Segoe UI"','Roboto','"Helvetica Neue"','Arial','sans-serif'],jpn:['"Noto Sans JP"','"Yu Gothic"','"Hiragino Sans"','sans-serif']}}}}
+</script>
+<style>
+html{scroll-behavior:smooth}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#444;border-radius:10px}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',Roboto,sans-serif}
+
+/* 顶栏导航：与博客 / 首页同款（.site-nav，见 assets/css/blog.css） */
+.site-nav{display:inline-flex;align-items:center;gap:1px;background:#f3f4f6;border-radius:9px;padding:2px;
+  max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.site-nav::-webkit-scrollbar{display:none}
+.dark .site-nav{background:#1e1e1e}
+.site-nav a{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:7px;
+  font-size:11px;font-weight:600;color:#6b7280;text-decoration:none;white-space:nowrap;flex-shrink:0;
+  transition:color .18s,background .18s,box-shadow .18s}
+.dark .site-nav a{color:#9ca3af}
+.site-nav a:hover{color:#374151}
+.dark .site-nav a:hover{color:#e5e7eb}
+.site-nav a.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.dark .site-nav a.on{background:#2a2a2a;color:#93c5fd;box-shadow:none}
+
+/* 关联入口 chip（跟博客 .bt-btn / 首页 .hm-more 一个语系） */
+.kx{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;
+  border:1px solid rgba(59,130,246,.22);background:rgba(59,130,246,.06);color:#2563eb;
+  font-size:10.5px;font-family:ui-monospace,monospace;text-decoration:none;cursor:pointer;
+  transition:transform .18s,background .18s,color .18s}
+.dark .kx{border-color:rgba(96,165,250,.24);background:rgba(96,165,250,.08);color:#93c5fd}
+.kx:hover{transform:translateY(-1px);background:rgba(59,130,246,.12)}
+.dark .kx:hover{background:rgba(96,165,250,.14)}
+.kx-accent{background:rgba(59,130,246,.9);border-color:transparent;color:#fff}
+.dark .kx-accent{background:rgba(59,130,246,.85);color:#fff}
+.kx-accent:hover{background:rgba(37,99,235,.95)}
+
+@keyframes popIn{0%{opacity:0;transform:scale(.96) translateY(14px)}100%{opacity:1;transform:none}}
+.view-anim{animation:popIn .34s cubic-bezier(.16,1,.3,1)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.song-row{cursor:pointer;border:1px solid transparent;border-radius:16px;transition:background .2s,border-color .2s,box-shadow .2s;animation:fadeUp .4s ease both}
+.song-row:hover{background:rgba(59,130,246,.05)}
+.dark .song-row:hover{background:rgba(59,130,246,.08)}
+.song-row.open{background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.25);box-shadow:0 4px 16px rgba(59,130,246,.08)}
+.dark .song-row.open{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.35)}
+.arrow{display:inline-block;transition:transform .3s ease;color:#9ca3af}
+.song-row.open .arrow{transform:rotate(180deg)}
+
+.lyr{overflow:hidden;max-height:0;opacity:0;transition:max-height .55s cubic-bezier(.4,0,.2,1),opacity .4s ease,margin .4s ease}
+.lyr.show{opacity:1;margin-top:12px}
+.lyrics-box{border-left:3px solid rgba(59,130,246,.35);background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(59,130,246,.015) 60%);border-radius:0 16px 16px 0;padding:16px 20px}
+.lyrics-body{font-family:'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif;line-height:2.1;font-size:14.5px;letter-spacing:.02em;white-space:pre-wrap;word-break:break-word;color:#6b7280;margin:0}
+.dark .lyrics-body{color:#9ca3af}
+.lyr-tie{font-size:10px;line-height:1.6;font-family:ui-monospace,monospace;letter-spacing:.02em;color:#9ca3af;
+  margin:0 0 10px;padding:0 0 8px;border-bottom:1px dashed rgba(156,163,175,.28)}
+.dark .lyr-tie{color:#6b7280}
+.lyr-empty{font-size:12px;color:#9ca3af;font-family:'Segoe UI','PingFang SC',sans-serif}
+
+.cover-card{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid rgba(156,163,175,.2);transition:transform .25s ease,box-shadow .25s ease}
+.cover-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.cover-card:active{transform:scale(.96)}
+.cover-card img{transition:transform .5s ease,opacity .45s ease}
+.cover-card:hover img{transform:scale(1.06)}
+.cover-info{position:absolute;inset:auto 0 0 0;padding:10px 12px;background:linear-gradient(to top,rgba(0,0,0,.88),transparent);color:#fff}
+.cover-hover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:rgba(0,0,0,.72);opacity:0;transition:opacity .3s}
+.cover-card:hover .cover-hover{opacity:1}
+
+.album-note{font-size:11px;line-height:1.75;color:#6b7280;margin:10px 0 0}
+.dark .album-note{color:#9ca3af}
+.album-type{font-size:10px;font-family:ui-monospace,monospace;letter-spacing:.08em;color:#9ca3af;border:1px solid rgba(156,163,175,.3);border-radius:999px;padding:2px 7px;display:inline-block}
+
+.listen-chip{font-size:10px;padding:3px 7px;border-radius:999px;border:1px solid rgba(156,163,175,.35);color:#9ca3af;white-space:nowrap;display:inline-block;transition:all .2s}
+.listen-chip:hover{color:#3b82f6;border-color:#3b82f6;transform:translateY(-1px)}
+</style>
+</head>
+<body class="bg-gray-50 dark:bg-[#121212] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#121212]/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
+    <div class="flex items-center justify-between w-full md:w-auto gap-3 min-w-0">
+      <a href="/" class="text-base sm:text-xl font-bold tracking-widest text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>zhaosotsu.com
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/" data-nav="home">首页</a>
+        <a href="/blog" data-nav="blog">博客</a>
+        <a href="/blog?tag=%E7%99%BE%E7%A7%91" data-nav="wiki">百科</a>
+        <a href="/kashi" data-nav="kashi" class="on" aria-current="page">KASHI</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3 w-full min-w-0 md:w-auto">
+      <div class="relative w-full min-w-0 md:w-64">
+        <input type="text" id="s" placeholder="搜尋歌名 / 歌詞 / tie-up…"
+               class="w-full bg-gray-100 dark:bg-[#1e1e1e] border border-gray-300 dark:border-gray-700 rounded-full px-4 py-1.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-200">
+      </div>
+      <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300 active:scale-95" title="切換主題">
+        <span id="themeIcon" class="hidden"></span>
+        <span class="dark:hidden">ライト</span><span class="hidden dark:inline">ダーク</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 sm:px-6 pt-32 pb-24 flex-grow w-full">
+
+  <section class="kashi-hero border-l-2 border-blue-500 pl-4 mb-8 sm:mb-10">
+    <div class="text-[11px] font-mono text-gray-500 dark:text-gray-400 uppercase tracking-widest">KASHI / 歌詞</div>
+    <h1 class="mt-2 text-3xl sm:text-[42px] font-light tracking-wider text-gray-900 dark:text-white leading-tight">Perfume</h1>
+    <p class="text-[11px] font-mono text-gray-400 dark:text-gray-600 mt-2">收錄 <span id="cnt">0</span> 首 · <span id="albums">0</span> 張作品 · 2002 – 2026</p>
+    <p class="mt-3 max-w-2xl text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
+      站內歌詞庫：日文原文，逐首標注詞曲作者與 tie-up。作品名、發售日與分類以
+      <a href="https://www.perfume-web.jp/discography/" target="_blank" rel="noopener" class="text-blue-500 hover:text-blue-400 transition-colors">官方 Discography</a>
+      （Single / Album / Other）為準，明細見
+      <a href="/blog/177" class="text-blue-500 hover:text-blue-400 transition-colors">Perfume 百科條目</a>。
+    </p>
+    <div class="flex flex-wrap items-center gap-2 mt-4">
+      <a class="kx" href="/blog/177">百科條目</a>
+      <a class="kx" href="/blog?tag=Perfume">相關文章</a>
+      <a class="kx" href="/#memorial-section">紀念日</a>
+      <a class="kx" href="/#calendar-section">事件年表</a>
+      <button type="button" id="randomBtn" class="kx kx-accent">隨機一首</button>
+    </div>
+  </section>
+
+  <div id="view-albums">
+    <div id="coverGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+  </div>
+
+  <div id="view-album" class="hidden">
+    <div class="flex items-center justify-between gap-3 mb-6">
+      <button id="backBtn" class="text-[11px] font-mono text-gray-500 dark:text-gray-400 hover:text-blue-500 transition-colors active:scale-95">← 返回全部作品</button>
+      <button id="copyLink" class="text-[11px] font-mono text-gray-500 dark:text-gray-400 hover:text-blue-500 transition-colors active:scale-95">複製本頁連結</button>
+    </div>
+    <div class="flex flex-col md:flex-row gap-6 md:gap-10">
+      <div class="md:w-72 shrink-0">
+        <div id="albumCoverWrap" class="relative aspect-square rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-[#1a1a1a] shadow-lg shadow-black/20">
+          <div id="albumCoverGrad" class="absolute inset-0 bg-gradient-to-br from-blue-600/70 to-purple-600/70"></div>
+          <img id="albumCover" class="relative w-full h-full object-cover" alt="" style="opacity:0">
+        </div>
+        <h2 id="albumTitle" class="mt-5 text-2xl font-semibold text-gray-900 dark:text-white"></h2>
+        <p id="albumMeta" class="mt-1 text-[11px] font-mono text-gray-400 dark:text-gray-600"></p>
+        <p id="albumNote" class="album-note" style="display:none"></p>
+      </div>
+      <div id="songList" class="flex-1"></div>
+    </div>
+  </div>
+
+  <div id="view-search" class="hidden">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-sm font-bold text-gray-900 dark:text-white">搜尋結果</h2>
+      <button id="clearSearch" class="text-[11px] font-mono text-gray-400 hover:text-blue-500">清除</button>
+    </div>
+    <div id="searchList" class="space-y-2"></div>
+  </div>
+
+  <div id="loading" class="text-center py-16 text-xs font-mono text-gray-400 dark:text-gray-500">加载中...</div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/theme.js?v=20261116a"></script>
+<script src="assets/js/footer.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     官方 Discography（perfume-web.jp/discography，2026-11 抓取）
+     名称 / 发售日 / 官方分类。KASHI 库里的「収録作品」按名称匹配到这里；
+     匹配采用「去括号、去符号后完全相同 → 互相包含」两级，兼容
+     “P Cubed (Best)”“⊿ (トライアングル)”“Level3” 这类手写变体。
+     ============================================================ */
+  var REL = [
+    ["ぱふゅ〜む｢OMAJINAI★ペロリ｣","2002-03-21","Other · 広島限定シングル"],
+    ["ぱふゅ～む｢彼氏募集中｣","2002-11-01","Other · 広島限定シングル"],
+    ["スウィートドーナッツ","2003-08-06","Other · INDIES SINGLE"],
+    ["モノクロームエフェクト","2004-03-17","Other · INDIES SINGLE"],
+    ["ビタミンドロップ","2004-09-08","Other · INDIES SINGLE"],
+    ["リニアモーターガール","2005-09-21","Single"],
+    ["コンピューターシティ","2006-01-11","Single"],
+    ["エレクトロ・ワールド","2006-06-28","Single"],
+    ["Perfume～Complete Best～","2006-08-02","Album"],
+    ["Fan Service sweet","2007-02-14","Single"],
+    ["ポリリズム","2007-09-12","Single"],
+    ["Baby cruising Love / マカロニ","2008-01-16","Single"],
+    ["Fan Service ～Prima Box～","2008-02-13","Album"],
+    ["GAME","2008-04-16","Album"],
+    ["love the world","2008-07-09","Single"],
+    ["Dream Fighter","2008-11-19","Single"],
+    ["ワンルーム・ディスコ","2009-03-25","Single"],
+    ["⊿","2009-07-08","Album"],
+    ["不自然なガール / ナチュラルに恋して","2010-04-14","Single"],
+    ["VOICE","2010-08-11","Single"],
+    ["ねぇ","2010-11-10","Single"],
+    ["レーザービーム / 微かなカオリ","2011-05-18","Single"],
+    ["スパイス","2011-11-02","Single"],
+    ["JPN","2011-11-30","Album"],
+    ["Spring of Life","2012-04-11","Single"],
+    ["Spending all my time","2012-08-15","Single"],
+    ["Perfume Global Compilation \"LOVE THE WORLD\"","2012-09-12","Album"],
+    ["未来のミュージアム","2013-02-27","Single"],
+    ["Magic of Love","2013-05-22","Single"],
+    ["LEVEL3","2013-10-02","Album"],
+    ["Sweet Refrain","2013-11-27","Single"],
+    ["Cling Cling","2014-07-16","Single"],
+    ["LEVEL3 Bonus Edition","2014-10-27","Album"],
+    ["Relax In The City / Pick Me Up","2015-04-29","Single"],
+    ["STAR TRAIN","2015-10-28","Single"],
+    ["COSMIC EXPLORER","2016-04-06","Album"],
+    ["I Don't Understand You","2016-07-20","Other · デジタル配信"],
+    ["TOKYO GIRL","2017-02-15","Single"],
+    ["If you wanna","2017-08-30","Single"],
+    ["無限未来","2018-03-14","Single"],
+    ["Future Pop","2018-08-15","Album"],
+    ["ナナナナナイロ","2019-07-05","Other · デジタル配信"],
+    ["Perfume The Best \"P Cubed\"","2019-09-18","Album"],
+    ["再生","2019-11-29","Other · デジタル配信"],
+    ["Time Warp","2020-09-16","Single"],
+    ["ポリゴンウェイヴEP","2021-09-22","Other"],
+    ["Flow","2022-03-09","Single"],
+    ["PLASMA","2022-07-27","Album"],
+    ["Moon","2023-09-06","Single"],
+    ["すみっコディスコ","2023-11-03","Other · デジタル配信"],
+    ["The Light","2024-05-24","Other · デジタル配信"],
+    ["ネビュラロマンス 前篇","2024-10-30","Album"],
+    ["ネビュラロマンス 後篇","2025-09-17","Album"],
+    ["ふめつのあなた","2025-12-27","Other · デジタル配信"],
+    ["コールドスリープ","2026-05-15","Other · デジタル配信"],
+    ["Favorites (Selected by Perfume) / コールドスリープ","2026-12-23","Album"],
+  ];
+
+  function compact(s){
+    return String(s||'').normalize('NFKC').toLowerCase()
+      .replace(/[（(][^)）]*[)）]/g,'')
+      .replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff⊿★]/g,'');
+  }
+  var REL_C = REL.map(function(r){ return {name:r[0], date:r[1], type:r[2], key:compact(r[0])}; });
+
+  function resolveRelease(name){
+    var k = compact(name);
+    if(!k) return null;
+    var i;
+    for(i=0;i<REL_C.length;i++) if(REL_C[i].key === k) return REL_C[i];
+    var best=null, score=9, len=0;
+    for(i=0;i<REL_C.length;i++){
+      var r=REL_C[i], rk=r.key;
+      if(rk.length<4 && k.length<4) continue;
+      if(rk.indexOf(k)>=0 && k.length>=4){
+        if(score>1 || (score===1 && rk.length<len)){ best=r; score=1; len=rk.length; }
+      } else if(k.indexOf(rk)>=0 && rk.length>=4){
+        if(score>2){ best=r; score=2; len=rk.length; }
+      }
+    }
+    return best;
+  }
+
+  /* 组内曲序：Notion 没有曲序时按返回顺序编号，至少不显示 00 */
+  var GRADS = ['from-blue-900/80 to-purple-900/80','from-pink-900/80 to-orange-900/80','from-emerald-900/80 to-teal-900/80','from-indigo-900/80 to-sky-900/80','from-rose-900/80 to-red-900/80','from-amber-900/80 to-yellow-900/80'];
+
+  var groups=[], allSongs=[], coverCache={};
+  try{ coverCache=JSON.parse(localStorage.getItem('kashi-cover-v2')||'{}')||{}; }catch(e){ coverCache={}; }
+
+  var coverGrid=document.getElementById('coverGrid'), songList=document.getElementById('songList');
+  var viewA=document.getElementById('view-albums'), viewB=document.getElementById('view-album'), viewS=document.getElementById('view-search');
+  var loading=document.getElementById('loading'), cnt=document.getElementById('cnt'), albumsEl=document.getElementById('albums');
+  var sInput=document.getElementById('s'), searchList=document.getElementById('searchList');
+
+  function esc(s){ var d=document.createElement('div'); d.textContent=(s==null?'':String(s)); return d.innerHTML; }
+  function escAttr(s){ return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function norm(s){ return String(s||'').replace(/[\s\u3000]+/g,'').toLowerCase(); }
+  function pad2(n){ n=Number(n)||0; return (n<10?'0':'')+n; }
+  function grad(x){ return GRADS[x%GRADS.length]; }
+  function shortType(t){
+    t=String(t||'');
+    if(t.indexOf('Other')!==0) return t;
+    if(t.indexOf('広島')>=0) return 'Other·廣島限定';
+    if(t.indexOf('INDIES')>=0) return 'Other·INDIES';
+    if(t.indexOf('デジタル')>=0) return 'Other·配信';
+    if(t.indexOf('アナログ')>=0) return 'Other·LP';
+    return 'Other';
+  }
+  function showView(el){ el.classList.remove('view-anim'); void el.offsetWidth; el.classList.add('view-anim'); }
+
+  /* ============================================================
+     Tie-up（来源：/blog/177「Tie-up」表），按曲名索引。
+     展开歌词时显示，不占列表空间。
+     ============================================================ */
+  var TIE = {
+    'モノクロームエフェクト':'日本テレビ《AX MUSIC-TV》AX POWER PLAY',
+    'おいしいレシピ':'テレビ東京《なぜ?謎!ごはん。》片尾曲',
+    'ビタミンドロップ':'任天堂 GBA《伝説のスタフィー3》CM 曲',
+    'リニアモーターガール':'テレビ東京《東京爆旅》等三檔節目片尾曲',
+    'コンピューターシティ':'ランシステム「自遊空間」CM 曲 等',
+    'アキハバラブ':'「打ち水大作戦!2005」宣傳曲',
+    'ポリリズム':'NHK/AC JAPAN 2007 共同宣傳 CM 曲；電影《Cars 2》全球版插曲、日本版片尾曲',
+    'シークレットシークレット':'森永乳業「エスキモー pino」CM 曲',
+    'Butterfly':'NDS《無限のフロンティア スーパーロボット大戦OGサーガ》宣傳曲',
+    'love the world':'夏普 au W62SH CM 曲',
+    'edge':'コーセー「Fasio」CM 曲',
+    'NIGHT FLIGHT':'森永乳業「エスキモー pino」CM 曲',
+    'ナチュラルに恋して':'NATURAL BEAUTY BASIC CM 曲；電影《今日、恋をはじめます》主題歌',
+    'Lovefool':'サントリー「PEPSI NEX」CM 曲',
+    'VOICE':'日産自動車「日産のお店で!」宣傳 CM 曲 等',
+    '575':'KDDI「iida LIGHT POOL」CM 曲',
+    'ねぇ':'NATURAL BEAUTY BASIC CM 曲；テレビ東京動畫《こねこのチー》片頭曲',
+    'レーザービーム':'麒麟麦酒「キリンチューハイ 氷結」CM 曲',
+    '微かなカオリ':'麒麟「キリンチューハイ 氷結」CM 曲',
+    'GLITTER':'麒麟「キリンチューハイ 氷結」CM 曲',
+    'スパイス':'TBS 劇集《専業主婦探偵〜私はシャドウ》主題歌',
+    'Spring of Life':'麒麟「キリンチューハイ 氷結」CM 曲',
+    'コミュニケーション':'カンロ「ピュレグミ」CM 曲',
+    'ポイント':'麒麟「キリンチューハイ 氷結」CM 曲',
+    'Hurly Burly':'麒麟「キリンチューハイ 氷結」CM 曲；YKK 短篇動畫《FASTENING DAYS》片尾曲',
+    '未来のミュージアム':'電影《哆啦A夢 大雄的秘密道具博物館》主題歌',
+    'Magic of Love':'カンロ「ピュレグミ」CM 曲；日本テレビ《スッキリ!!》月間主題歌',
+    'Party Maker':'エーザイ「チョコラBBスパークリング」CM 曲',
+    '1mm':'エーザイ「チョコラBB」系列 CM 曲',
+    'Sweet Refrain':'テレビ朝日劇集《都市伝説の女 Part2》主題歌；YKK《FASTENING DAYS 3》片尾曲',
+    'Hold Your Hand':'NHK 劇集《サイレント・プア》主題歌；YKK《FASTENING DAYS 2》片尾曲',
+    'Cling Cling':'エーザイ「チョコラBB」系列 CM 曲',
+    'Relax In The City':'サッポロビール「サッポロ グリーンアロマ」CM 曲 等',
+    '透明人間':'エーザイ「チョコラBBプラス」CM 曲',
+    'STAR TRAIN':'紀錄片《WE ARE Perfume -WORLD TOUR 3rd DOCUMENT》主題歌',
+    'Next Stage with YOU':'メルセデス・ベンツ A-Class CM 曲',
+    'FLASH':'真人電影《ちはやふる -上の句- / -下の句-》主題歌',
+    "I Don't Understand You":'TOKYO MX 開局 20 週年紀念動畫《SUSHI POLICE》主題歌',
+    '宝石の雨':'サンスター Ora2 CM 曲',
+    'TOKYO GIRL':'日本テレビ劇集《東京タラレバ娘》主題歌',
+    'If you wanna':'サンスター「Ora2×Perfume くちもとBeauty Project」CM 曲',
+    'Everyday':'Perfume×パナソニック「AWA DANCE」宣傳曲',
+    'FUSION':'NTTドコモ 5G 企劃「FUTURE EXPERIMENT VOL.1」合作曲',
+    '無限未来':'真人電影《ちはやふる -結び-》主題歌',
+    'Future Pop':'「Perfume × docomo "Future Pop" Project」合作曲',
+    'Tiny Baby':'長篇動畫電影《グリンチ》日本版イメージソング',
+    'FAKE IT':'RCC テレビ 60 週年特別企劃劇《恋より好きじゃ、ダメですか?》主題歌',
+    'ナナナナナイロ':'クラシエ「肌美精」片狀面膜 CM 曲',
+    '再生':'真人電影《屍人荘の殺人》主題歌',
+    'Dream Fighter':'YKK《FASTENING DAYS 4》片尾曲；朝日放送／テレビ朝日《これって私だけ?》片頭曲',
+    'ポリゴンウェイヴ':'Amazon Prime Video《ザ・マスクド・シンガー》主題歌',
+    'Challenger':'サンフレッチェ広島レジーナ 官方應援曲',
+    'Flow':'TBS 劇集《ファイトソング》主題歌',
+    'さよならプラスティックワールド':'NHK《みんなのうた》2022 年 4–5 月放送曲',
+    'Spinning World':'Technics 完全無線耳機宣傳曲',
+    'ハテナビト':'ワコール「Wing」CM 曲',
+    'Moon':'フジテレビ劇集《ばらかもん》主題歌',
+    'すみっコディスコ':'動畫電影《角落小夥伴：奇幻的玩具工廠》主題歌',
+    'The Light':'手機競速遊戲《レーシングマスター》合作曲',
+    'Cosmic Treat':'電視動畫《BEYBLADE X》片尾曲',
+    'ふめつのあなた':'電視動畫《致不滅的你 Season 3》片頭曲',
+    'ソーラ・ウィンド':'卡牌遊戲《ガンダムカードゲーム》合作曲',
+    'ネビュラロマンス':'大阪・関西万博 NTT パビリオン 主內容合作曲'
+  };
+  var TIE_N={}; Object.keys(TIE).forEach(function(k){ TIE_N[norm(k)]=TIE[k]; });
+
+  /* 封面：先占位渐变，缓存命中直接换图，否则问一次 iTunes 再记住 */
+  function loadCover(g, img){
+    if(!img) return;
+    coverCache = coverCache || {};
+    if(coverCache[g.key]){ img.onload=function(){img.style.opacity=1;}; img.src=coverCache[g.key]; return; }
+    var term = g.name + ' Perfume';
+    fetch('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&entity=album&country=JP&limit=12')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var arr=d.results||[], key=compact(g.name), hit=null;
+        var mine=arr.filter(function(x){ return /perfume/i.test(x.artistName||''); });
+        hit=mine.filter(function(x){ var c=compact(x.collectionName||''); return c && (c.indexOf(key)>=0 || key.indexOf(c)>=0); })[0]
+          || mine.filter(function(x){ return /perfume/i.test(x.collectionName||''); })[0];
+        if(hit && hit.artworkUrl100){
+          var big=hit.artworkUrl100.replace('100x100','600x600');
+          coverCache[g.key]=big;
+          try{ localStorage.setItem('kashi-cover-v2', JSON.stringify(coverCache)); }catch(e){}
+          img.onload=function(){ img.style.opacity=1; };
+          img.src=big;
+        }
+      }).catch(function(){});
+  }
+
+  function listenChips(name){
+    var q=encodeURIComponent(name+' Perfume');
+    var L=[['Apple','https://music.apple.com/jp/search?term='+q],['QQ','https://y.qq.com/n/ryqq/search?w='+q],
+           ['Spotify','https://open.spotify.com/search/'+q],['YT','https://music.youtube.com/search?q='+q]];
+    return '<span class="flex items-center gap-1.5">'+L.map(function(x){
+      return '<a class="listen-chip" href="'+x[1]+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+x[0]+'</a>';
+    }).join('')+'</span>';
+  }
+
+  function songHtml(s, i){
+    var num=pad2(s.track>0 ? s.track : i+1);
+    var tie=TIE_N[norm(s.name)]||'';
+    var has=!!(s.lyrics && String(s.lyrics).trim());
+    return '<div class="song-row px-4 py-3 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-800" data-name="'+escAttr(s.name)+'" style="animation-delay:'+Math.min(i*45,600)+'ms">'+
+      '<div class="flex items-center gap-3">'+
+        '<span class="w-7 text-right font-mono text-xs text-gray-400 dark:text-gray-600 shrink-0">'+num+'</span>'+
+        '<div class="flex-1 min-w-0">'+
+          '<div class="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">'+esc(s.name)+'</div>'+
+          (s.credits?'<div class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">'+esc(s.credits)+'</div>':'')+
+        '</div>'+
+        '<div class="hidden sm:flex">'+listenChips(s.name)+'</div>'+
+        '<span class="arrow shrink-0">▾</span>'+
+      '</div>'+
+      '<div class="sm:hidden mt-2">'+listenChips(s.name)+'</div>'+
+      '<div class="lyr"><div class="lyrics-box">'+
+        (tie?'<div class="lyr-tie">TIE-UP · '+esc(tie)+'</div>':'')+
+        '<pre class="lyrics-body">'+(has?esc(s.lyrics).replace(/\r/g,''):'<span class="lyr-empty">歌詞 準備中</span>')+'</pre>'+
+      '</div></div>'+
+    '</div>';
+  }
+  function bindToggles(c){
+    c.querySelectorAll('.song-row').forEach(function(r){
+      r.addEventListener('click',function(){
+        var lyr=r.querySelector('.lyr'), open=!lyr.classList.contains('show');
+        lyr.classList.toggle('show', open);
+        lyr.style.maxHeight = open ? (lyr.scrollHeight+'px') : '0px';
+        r.classList.toggle('open', open);
+      });
+    });
+  }
+
+  function renderCovers(){
+    coverGrid.innerHTML='';
+    groups.forEach(function(g, gi){
+      var c=document.createElement('div');
+      var sub=[shortType(g.type),g.songs.length+' 首'].filter(Boolean).join(' · ');
+      c.className='cover-card aspect-square bg-[#1a1a1a]';
+      c.innerHTML=
+        '<div class="absolute inset-0 bg-gradient-to-br '+grad(gi)+'"></div>'+
+        '<img class="relative w-full h-full object-cover" alt="" style="opacity:0" loading="lazy">'+
+        '<div class="cover-info"><div class="text-[13px] font-semibold truncate">'+esc(g.name)+'</div>'+
+          '<div class="text-[10px] font-mono text-gray-300 truncate">'+esc(sub)+'</div></div>'+
+        '<div class="cover-hover"><div class="text-[10px] uppercase tracking-widest text-gray-300">'+esc(g.type||'Release')+'</div>'+
+          '<div class="mt-1 text-sm font-semibold">'+esc(g.name)+'</div>'+
+          '<div class="text-[11px] text-gray-300 mt-0.5">'+esc((g.date||'')+(g.date?' · ':''))+'查看 '+g.songs.length+' 首曲目</div></div>';
+      c.addEventListener('click',function(){ openAlbum(g); });
+      coverGrid.appendChild(c);
+      try{ loadCover(g, c.querySelector('img')); }catch(e){}
+    });
+  }
+
+  function openAlbum(g, focusName){
+    if(!g || !g.songs.length) return;
+    document.getElementById('albumTitle').textContent=g.name;
+    document.getElementById('albumMeta').textContent=[g.date, g.type, g.songs.length+' 首'].filter(Boolean).join(' · ');
+    var noteEl=document.getElementById('albumNote');
+    noteEl.textContent=''; noteEl.style.display='none';
+
+    var img=document.getElementById('albumCover'); img.style.opacity=0; img.removeAttribute('src'); loadCover(g,img);
+    var gr=document.getElementById('albumCoverGrad');
+    if(gr){ gr.className='absolute inset-0 bg-gradient-to-br '+grad(groups.indexOf(g)); }
+
+    songList.innerHTML=g.songs.map(songHtml).join('');
+    bindToggles(songList);
+    viewA.classList.add('hidden'); viewS.classList.add('hidden'); viewB.classList.remove('hidden');
+    showView(viewB);
+    try{ history.replaceState(null,'', location.pathname+'?album='+encodeURIComponent(g.name)); }catch(e){}
+    window.scrollTo(0,0);
+
+    if(focusName){
+      var rows=Array.prototype.slice.call(songList.querySelectorAll('.song-row'));
+      var hit=rows.filter(function(r){ return r.getAttribute('data-name')===focusName; })[0];
+      if(hit){ hit.click(); setTimeout(function(){ hit.scrollIntoView({block:'center',behavior:'smooth'}); }, 80); }
+    }
+  }
+
+  function groupByName(name){ for(var i=0;i<groups.length;i++) if(groups[i].name===name) return groups[i]; return null; }
+
+  document.getElementById('backBtn').addEventListener('click',function(){
+    viewB.classList.add('hidden'); viewS.classList.add('hidden'); viewA.classList.remove('hidden');
+    try{ history.replaceState(null,'', location.pathname); }catch(e){}
+    showView(viewA);
+  });
+
+  document.getElementById('copyLink').addEventListener('click',function(){
+    var btn=this;
+    try{
+      navigator.clipboard.writeText(location.href).then(function(){
+        btn.textContent='已複製 ✓';
+        setTimeout(function(){ btn.textContent='複製本頁連結'; },1600);
+      });
+    }catch(e){}
+  });
+
+  function doSearch(v){
+    if(!v){ viewS.classList.add('hidden'); if(viewB.classList.contains('hidden')){ viewA.classList.remove('hidden'); showView(viewA);} return; }
+    var f=v.toLowerCase();
+    var hit=allSongs.filter(function(s){
+      return (s.name+' '+(s.credits||'')+' '+(s.lyrics||'')+' '+(TIE_N[norm(s.name)]||'')).toLowerCase().indexOf(f)>=0;
+    });
+    searchList.innerHTML=hit.map(songHtml).join('')||'<div class="text-center py-10 text-sm text-gray-400">沒有找到相關歌曲</div>';
+    bindToggles(searchList);
+    viewA.classList.add('hidden'); viewB.classList.add('hidden'); viewS.classList.remove('hidden');
+    showView(viewS);
+  }
+  sInput.addEventListener('input',function(){ doSearch(this.value.trim()); });
+  document.getElementById('clearSearch').addEventListener('click',function(){ sInput.value=''; doSearch(''); });
+
+  document.getElementById('randomBtn').addEventListener('click',function(){
+    if(!groups.length) return;
+    var g=groups[Math.floor(Math.random()*groups.length)];
+    var s=g.songs[Math.floor(Math.random()*g.songs.length)];
+    openAlbum(g, s.name);
+  });
+
+  fetch('/api/lyrics').then(function(r){ return r.json(); }).then(function(data){
+    if(!Array.isArray(data)){ loading.textContent='數據加載失敗'; return; }
+    allSongs=[]; groups=[];
+
+    var map={}, order=[];
+    data.forEach(function(al){
+      var raw=String(al.album||'').trim();
+      var rel=resolveRelease(raw);
+      /* 官方分类是 Other（独立/数字配信）时保留库里更简洁的写法，其余用官方名 */
+      var name=rel ? (rel.type.indexOf('Other')===0 && raw ? raw : rel.name) : (raw || '未分類');
+      var key=rel ? rel.key : ('x:'+raw);
+      if(!map[key]){
+        map[key]={key:key, name:name, date:rel?rel.date:'', type:rel?rel.type:'', songs:[]};
+        order.push(key);
+      }
+      var g=map[key];
+      (al.songs||[]).forEach(function(s){
+        var o={name:s.name||'',track:s.track||0,credits:s.credits||'',lyrics:s.lyrics||'',album:g.name};
+        g.songs.push(o); allSongs.push(o);
+      });
+    });
+
+    groups=order.map(function(k){ return map[k]; });
+    /* 有曲序就按曲序；没有就保持接口返回顺序（sort 稳定，不会打乱） */
+    groups.forEach(function(g){ g.songs.sort(function(a,b){ if(a.track&&b.track) return a.track-b.track; if(a.track) return -1; if(b.track) return 1; return 0; }); });
+    groups.sort(function(a,b){
+      if(a.date && b.date) return a.date.localeCompare(b.date);
+      if(a.date) return -1;
+      if(b.date) return 1;
+      return a.name.localeCompare(b.name,'ja');
+    });
+
+    cnt.textContent=allSongs.length;
+    albumsEl.textContent=groups.length;
+    loading.style.display='none';
+    renderCovers();
+
+    var deep='';
+    try{ deep=decodeURIComponent(new URLSearchParams(location.search).get('album')||''); }catch(e){}
+    var dg=deep?groupByName(deep):null;
+    if(dg){ openAlbum(dg); } else { showView(viewA); }
+  }).catch(function(){ loading.textContent='數據加載失敗'; });
+})();
+</script>
+</body>
+</html>

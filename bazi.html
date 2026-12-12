@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八字排盘 · 四柱命理 | zhaosotsu.com</title>
+<link rel="icon" href="./gemini-svg.svg" type="image/svg+xml">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { fontFamily: { sans: ['"Segoe UI"','Roboto','"Helvetica Neue"','Arial','"Microsoft YaHei"','"PingFang SC"','sans-serif'] } } }
+  };
+</script>
+<style>
+  /* ===== 模板基础 ===== */
+  html { scroll-behavior: smooth; }
+
+  /* 细滚动条（模板样式） */
+  .custom-scrollbar { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  .dark .custom-scrollbar { scrollbar-color: #444 transparent; }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #444; }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #555; }
+
+  /* 金色氛围光 */
+  .bg-glow {
+    background:
+      radial-gradient(60% 45% at 50% -5%, rgba(184,134,11,.10), transparent 70%),
+      radial-gradient(40% 40% at 85% 15%, rgba(139,69,19,.08), transparent 70%);
+  }
+
+  /* select 下拉选项配色 */
+  select option { background: #fff; color: #334155; }
+  .dark select option { background: #0f0f16; color: #d4c5a9; }
+
+  /* ===== 切换按钮（JS 依赖 .switch-btn / .active） ===== */
+  .switch-btn {
+    padding: 7px 22px; border-radius: 9999px; border: 1px solid rgba(184,134,11,.35);
+    background: rgba(0,0,0,.22); color: #8a7a5a; cursor: pointer; font-size: 14px;
+    font-family: inherit; transition: all .3s;
+  }
+  .dark .switch-btn { background: rgba(0,0,0,.3); border-color: rgba(184,134,11,.3); }
+  .switch-btn:hover { color: #d4c5a9; border-color: rgba(184,134,11,.55); }
+  .switch-btn.active { background: linear-gradient(135deg,#8a6a1a,#b8860b); color: #1a0a0a; border-color: #b8860b; font-weight: 700; }
+
+  /* ===== 结果显隐（JS 依赖 .res / .show） ===== */
+  .res { display: none; animation: fi .5s; }
+  .res.show { display: block; }
+  @keyframes fi { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 结果区（深色古风呈现，五行色为语义色，保留） ===== */
+  .sec { background: linear-gradient(135deg,rgba(30,15,10,.96),rgba(45,25,15,.96));
+         border: 1px solid rgba(184,134,11,.16); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .sec h3 { font-size: 14px; color: #b8860b; letter-spacing: 3px; border-bottom: 1px solid rgba(184,134,11,.1); padding-bottom: 7px; margin-bottom: 12px; }
+  .sec .analysis-text { font-size: 13px; line-height: 1.9; color: #c4b599; }
+  .sec .analysis-text .label { color: #b8860b; font-weight: 700; }
+  .sec .analysis-text .highlight { color: #d4a84b; font-weight: 700; }
+  .sec .analysis-text p { margin-bottom: 8px; }
+
+  .p4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 18px; }
+  .pc { background: linear-gradient(180deg,rgba(40,22,12,.96),rgba(25,12,8,.96));
+        border: 1px solid rgba(184,134,11,.16); border-radius: 10px; padding: 12px 8px; text-align: center; }
+  .pc .pl { font-size: 12px; color: #8a7a5a; letter-spacing: 3px; border-bottom: 1px solid rgba(184,134,11,.1); padding-bottom: 5px; margin-bottom: 7px; font-weight: 700; }
+  .pc .ch { font-size: 32px; font-weight: 900; letter-spacing: 4px; margin: 4px 0; }
+  .pc .el { font-size: 12px; color: #b8860b; margin: 2px 0; }
+  .pc .zo { font-size: 11px; color: #8a7a5a; }
+  .pc .ny { font-size: 11px; color: #6a5a3a; border-top: 1px solid rgba(184,134,11,.07); padding-top: 4px; margin-top: 3px; }
+  .pc .ts { font-size: 11px; color: #d4a84b; margin-top: 2px; }
+
+  .g0,.g1 { color: #4a9e6a; } .g2,.g3 { color: #d45a4a; } .g4,.g5 { color: #d4a84b; }
+  .g6,.g7 { color: #a0b0c0; } .g8,.g9 { color: #4a8aaa; }
+
+  .wxg { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+  .wxi { text-align: center; padding: 8px 3px; border-radius: 8px; border: 1px solid rgba(184,134,11,.08); background: rgba(0,0,0,.12); }
+  .wxi .wi { font-size: 20px; display: block; margin-bottom: 2px; }
+  .wxi .wn { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .wxi .wc { font-size: 16px; font-weight: 900; }
+  .wxi .wb { height: 3px; background: rgba(255,255,255,.05); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .wxi .wbi { height: 100%; border-radius: 2px; transition: width .8s; }
+  .wxi .wp { font-size: 10px; opacity: .5; margin-top: 2px; }
+  .ww .wn,.ww .wc { color: #4a9e6a; } .ww .wbi { background: #4a9e6a; }
+  .wf .wn,.wf .wc { color: #d45a4a; } .wf .wbi { background: #d45a4a; }
+  .we .wn,.we .wc { color: #d4a84b; } .we .wbi { background: #d4a84b; }
+  .wm .wn,.wm .wc { color: #a0b0c0; } .wm .wbi { background: #a0b0c0; }
+  .wa .wn,.wa .wc { color: #4a8aaa; } .wa .wbi { background: #4a8aaa; }
+
+  .dm { display: flex; align-items: center; gap: 14px; padding: 12px; margin-top: 12px;
+        background: rgba(0,0,0,.18); border-radius: 8px; border: 1px solid rgba(184,134,11,.06); }
+  .dm .dc { font-size: 40px; font-weight: 900; }
+  .dm .dd { flex: 1; }
+  .dm .dt { font-size: 14px; font-weight: 700; color: #d4c5a9; }
+  .dm .ds { font-size: 12px; color: #8a7a5a; margin-top: 3px; line-height: 1.5; }
+
+  .cgg { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 10px; }
+  .cgi { text-align: center; padding: 7px; background: rgba(0,0,0,.12); border-radius: 6px; border: 1px solid rgba(184,134,11,.05); }
+  .cgi .cl { font-size: 10px; color: #6a5a3a; margin-bottom: 2px; }
+  .cgi .cs { color: #d4c5a9; letter-spacing: 2px; font-size: 13px; }
+
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .tbl th { background: rgba(184,134,11,.08); color: #b8860b; padding: 6px 4px; text-align: center; font-weight: 700; border-bottom: 1px solid rgba(184,134,11,.1); }
+  .tbl td { padding: 4px; text-align: center; border-bottom: 1px solid rgba(184,134,11,.04); color: #8a7a5a; }
+  .tbl tr:hover td { color: #d4c5a9; }
+  .sm { font-size: 11px; color: #6a5a3a; margin-top: 8px; line-height: 1.6; }
+
+  .luck-grid { display: grid; grid-template-columns: repeat(10,1fr); gap: 4px; margin-top: 10px; }
+  .luck-item { text-align: center; padding: 5px 2px; border-radius: 4px; background: rgba(0,0,0,.15); border: 1px solid rgba(184,134,11,.06); }
+  .luck-item .li-age { font-size: 9px; color: #6a5a3a; }
+  .luck-item .li-gan { font-size: 13px; font-weight: 700; }
+  .luck-item .li-wx { font-size: 9px; color: #8a7a5a; }
+
+  .ft { text-align: center; padding: 18px 0; border-top: 1px solid rgba(184,134,11,.06); margin-top: 20px; }
+  .ft p { font-size: 11px; color: #4a3a1a; letter-spacing: 2px; }
+
+  @media (max-width: 640px) {
+    .p4 { grid-template-columns: repeat(2,1fr); }
+    .luck-grid { grid-template-columns: repeat(5,1fr); }
+    .dm { flex-direction: column; text-align: center; }
+    .cgg { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+
+<body class="bg-gray-50 dark:bg-[#0b0b12] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-[#1a0a0a] transition-colors duration-300 bg-glow">
+
+  <!-- ===== Header（模板风格） ===== -->
+  <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0b0b12]/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="https://zhaosotsu.com" target="_blank" rel="noopener" class="text-lg font-bold tracking-widest flex items-center gap-2 text-gray-900 dark:text-gray-100 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+        <span class="w-2 h-2 bg-amber-500 rounded-full"></span>zhaosotsu
+      </a>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-[10px] font-mono text-gray-400 dark:text-gray-500">四柱八字 · 命理推演</span>
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替">
+          <span class="dark:hidden">ライト</span>
+          <span class="hidden dark:inline">ダーク</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 pt-20 pb-16 flex-grow">
+
+    <!-- 输入卡片（模板风格 + 金色强调） -->
+    <section class="rounded-2xl bg-white dark:bg-[#14141c] border border-gray-200 dark:border-gray-800 shadow-sm p-5 sm:p-6">
+      <div class="text-center mb-6">
+        <h1 class="text-3xl sm:text-4xl font-black tracking-[8px] bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent">八字排盘</h1>
+        <p class="text-[11px] font-mono text-gray-400 dark:text-gray-500 tracking-[4px] mt-1.5">四柱八字 · 命理推演 · 命数解析</p>
+        <div class="w-14 h-0.5 mx-auto mt-2.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
+      </div>
+
+      <div class="flex justify-center gap-2 mb-5">
+        <button class="switch-btn active" data-mode="solar" onclick="setMode('solar')">阳历输入</button>
+        <button class="switch-btn" data-mode="lunar" onclick="setMode('lunar')">农历输入</button>
+      </div>
+
+      <!-- 阳历输入 -->
+      <div id="solarInput" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">出生年</label>
+            <input type="number" id="year" value="1990" min="1900" max="2050" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">出生月</label>
+            <select id="month" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 cursor-pointer">
+              <option value="1">一月</option><option value="2">二月</option><option value="3">三月</option><option value="4">四月</option><option value="5">五月</option><option value="6">六月</option><option value="7">七月</option><option value="8">八月</option><option value="9">九月</option><option value="10">十月</option><option value="11">十一月</option><option value="12">十二月</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">出生日</label>
+            <input type="number" id="day" value="1" min="1" max="31" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">时辰</label>
+            <select id="hour" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 cursor-pointer">
+              <option value="23">子时 23:00-00:59</option><option value="1">丑时 01:00-02:59</option>
+              <option value="3">寅时 03:00-04:59</option><option value="5">卯时 05:00-06:59</option>
+              <option value="7">辰时 07:00-08:59</option><option value="9">巳时 09:00-10:59</option>
+              <option value="11" selected>午时 11:00-12:59</option><option value="13">未时 13:00-14:59</option>
+              <option value="15">申时 15:00-16:59</option><option value="17">酉时 17:00-18:59</option>
+              <option value="19">戌时 19:00-20:59</option><option value="21">亥时 21:00-22:59</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 农历输入 -->
+      <div id="lunarInput" style="display:none" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">农历年</label>
+            <input type="number" id="lYear" value="2007" min="1900" max="2050" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">农历月</label>
+            <select id="lMonth" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 cursor-pointer">
+              <option value="1">正月</option><option value="2">二月</option><option value="3">三月</option><option value="4">四月</option><option value="5">五月</option><option value="6" selected>六月</option><option value="7">七月</option><option value="8">八月</option><option value="9">九月</option><option value="10">十月</option><option value="11">十一月</option><option value="12">十二月</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">农历日</label>
+            <input type="number" id="lDay" value="7" min="1" max="30" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">是否闰月</label>
+            <select id="lLeap" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 cursor-pointer">
+              <option value="0">否</option><option value="1">是</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-500 mb-1">时辰</label>
+            <select id="lHour" class="w-full px-3 py-2 bg-gray-50 dark:bg-[#0f0f16] border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-amber-500 cursor-pointer">
+              <option value="23">子时 23:00-00:59</option><option value="1">丑时 01:00-02:59</option>
+              <option value="3">寅时 03:00-04:59</option><option value="5">卯时 05:00-06:59</option>
+              <option value="7">辰时 07:00-08:59</option><option value="9">巳时 09:00-10:59</option>
+              <option value="11" selected>午时 11:00-12:59</option><option value="13">未时 13:00-14:59</option>
+              <option value="15">申时 15:00-16:59</option><option value="17">酉时 17:00-18:59</option>
+              <option value="19">戌时 19:00-20:59</option><option value="21">亥时 21:00-22:59</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-700 dark:text-amber-600/70 mb-1">对应公历</label>
+            <div id="lunarResult" class="px-3 py-2 bg-gray-100 dark:bg-black/30 rounded-lg text-[13px] text-gray-500 dark:text-[#8a7a5a]">等待输入</div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="doCalc()" class="w-full mt-4 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-[#1a0a0a] text-base font-black tracking-[6px] cursor-pointer transition-all shadow-sm hover:shadow-lg hover:shadow-amber-500/25 active:scale-[.99]">开 始 排 盘</button>
+    </section>
+
+    <!-- 结果区（深色古风呈现，结构与 id 全部保留） -->
+    <div class="res mt-5" id="res">
+      <div class="p4" id="p4"></div>
+      <div class="sec">
+        <h3>五行分析</h3>
+        <div class="wxg" id="wxg"></div>
+        <div class="dm" id="dmi"></div>
+      </div>
+      <div class="sec">
+        <h3>十神</h3>
+        <div id="tenGods" style="font-size:13px;line-height:1.8"></div>
+      </div>
+      <div class="sec">
+        <h3>命数解析</h3>
+        <div class="analysis-text" id="analysisText"></div>
+      </div>
+      <div class="sec">
+        <h3>地支藏干</h3>
+        <div class="cgg" id="cgg"></div>
+      </div>
+      <div class="sec">
+        <h3>大运 (10年一运)</h3>
+        <div class="luck-grid" id="luckGrid"></div>
+        <div class="sm" id="luckInfo"></div>
+      </div>
+      <div class="sec">
+        <h3>时辰对照</h3>
+        <table class="tbl">
+          <tr><th>时辰</th><th>时间</th><th>地支</th><th>生肖</th></tr>
+          <tr><td>子</td><td>23:00-00:59</td><td>子</td><td>鼠</td></tr>
+          <tr><td>丑</td><td>01:00-02:59</td><td>丑</td><td>牛</td></tr>
+          <tr><td>寅</td><td>03:00-04:59</td><td>寅</td><td>虎</td></tr>
+          <tr><td>卯</td><td>05:00-06:59</td><td>卯</td><td>兔</td></tr>
+          <tr><td>辰</td><td>07:00-08:59</td><td>辰</td><td>龙</td></tr>
+          <tr><td>巳</td><td>09:00-10:59</td><td>巳</td><td>蛇</td></tr>
+          <tr><td>午</td><td>11:00-12:59</td><td>午</td><td>马</td></tr>
+          <tr><td>未</td><td>13:00-14:59</td><td>未</td><td>羊</td></tr>
+          <tr><td>申</td><td>15:00-16:59</td><td>申</td><td>猴</td></tr>
+          <tr><td>酉</td><td>17:00-18:59</td><td>酉</td><td>鸡</td></tr>
+          <tr><td>戌</td><td>19:00-20:59</td><td>戌</td><td>狗</td></tr>
+          <tr><td>亥</td><td>21:00-22:59</td><td>亥</td><td>猪</td></tr>
+        </table>
+      </div>
+      <div class="ft">
+        <p>验证: 农历2007年正月初一 = 2007-02-18 | 农历1990年正月初一 = 1990-01-27</p>
+        <p style="margin-top:3px;font-size:10px;color:#3a2a1a;">仅供传统文化研究参考</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="bg-white dark:bg-[#14141c] border-t border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-6 py-6 text-center">
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 tracking-wider">&copy; 2022 - 2026 ZHAOSOTSU. ALL RIGHTS RESERVED.</p>
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 mt-1">八字排盘 · 仅供传统文化研究参考 📿</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ========== 主题切换（模板风格，纯增强） ========== */
+    (function () {
+      var saved = localStorage.getItem('bazi-theme');
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        var dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('bazi-theme', dark ? 'dark' : 'light');
+      });
+    })();
+
+    /* ========== 以下为原有排盘逻辑，全部保留 ========== */
+    // ====== 农历数据 (1900-2100) ======
+    var lunarInfo = [
+      0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+      0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+      0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+      0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+      0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+      0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+      0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+      0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+      0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+      0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,
+      0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+      0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+      0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+      0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+      0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+      0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,
+      0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+      0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+      0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+      0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d150,0x0f252,
+      0x0d520];
+
+    function leapMonth(y){return lunarInfo[y-1900]&0xf}
+    function leapDays(y){if(leapMonth(y)===0)return 0;return(lunarInfo[y-1900]&0x10000)?30:29}
+    function monthDays(y,m){return(lunarInfo[y-1900]&(0x10000>>m))?30:29}
+    function lYearDays(y){var s=348;for(var i=0x8000;i>0x8;i>>=1)s+=(lunarInfo[y-1900]&i)?1:0;return s+leapDays(y)}
+
+    function lunar2solar(y,m,d,isLeap){
+      if(y<1900||y>2100)return null;
+      var leapM=leapMonth(y),i;
+      if(isLeap&&leapM!=m)return null;
+      var offset=0;
+      for(i=1900;i<y;i++)offset+=lYearDays(i);
+      var addDays=0;
+      for(i=1;i<m;i++){
+        if(leapM>0&&i==leapM){addDays+=leapDays(y);}
+        addDays+=monthDays(y,i);
+      }
+      if(isLeap&&m==leapM)addDays+=leapDays(y);
+      offset+=addDays+d-1;
+      var base=new Date(1900,0,31);
+      base.setDate(base.getDate()+offset);
+      return {cYear:base.getFullYear(),cMonth:base.getMonth()+1,cDay:base.getDate()};
+    }
+
+    // ====== 八字核心 ======
+    var TG=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    var DZ=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+    var SX=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+    var GW=['木','木','火','火','土','土','金','金','水','水'];
+    var ZW=['水','土','木','木','土','火','火','土','金','金','土','水'];
+    var CG={0:[[8,10]],1:[[4,6],[0,3],[8,1]],2:[[0,6],[2,2],[4,2]],3:[[1,10]],
+      4:[[4,6],[1,3],[8,1]],5:[[2,6],[4,2],[6,2]],6:[[3,6],[5,4]],
+      7:[[4,6],[3,3],[1,1]],8:[[6,6],[8,2],[4,2]],9:[[7,10]],
+      10:[[4,6],[7,2],[3,2]],11:[[8,6],[0,4]]};
+    var NY=['海中金','炉中火','大林木','路旁土','剑锋金','山头火','涧下水','城头土','白蜡金','杨柳木',
+      '泉中水','屋上土','霹雳火','松柏木','长流水','砂石金','山下火','平地木','壁上土','金箔金',
+      '覆灯火','天河水','大驿土','钗钏金','桑柘木','大溪水','沙中土','天上火','石榴木','大海水'];
+    var WH=[2,4,6,8,0,2,4,6,8,0];
+    var WS=[0,2,4,6,8,0,2,4,6,8];
+
+    var SSG={'木':{生我:'水',我生:'火',克我:'金',我克:'土',同我:'木'},'火':{生我:'木',我生:'土',克我:'水',我克:'金',同我:'火'},
+      '土':{生我:'火',我生:'金',克我:'木',我克:'水',同我:'土'},'金':{生我:'土',我生:'水',克我:'火',我克:'木',同我:'金'},
+      '水':{生我:'金',我生:'木',克我:'土',我克:'火',同我:'水'}};
+    var SYY={0:1,1:0,2:1,3:0,4:1,5:0,6:1,7:0,8:1,9:0};
+    var SSM={'同我':{1:'比肩',0:'劫财'},'我生':{1:'食神',0:'伤官'},'我克':{1:'偏财',0:'正财'},'克我':{1:'七杀',0:'正官'},'生我':{1:'偏印',0:'正印'}};
+
+    function getSS(dg,og){
+      var dw=GW[dg],ow=GW[og],dy=SYY[dg],oy=SYY[og],rel;
+      if(dw==ow)rel='同我';else if(SSG[dw].我生==ow)rel='我生';else if(SSG[dw].我克==ow)rel='我克';
+      else if(SSG[dw].克我==ow)rel='克我';else if(SSG[dw].生我==ow)rel='生我';
+      return SSM[rel]?SSM[rel][(dy==oy)?1:0]:'';
+    }
+    function getMB(m,d){var v=m*100+d;
+      if(v>=204&&v<306)return 2;if(v>=306&&v<405)return 3;if(v>=405&&v<506)return 4;
+      if(v>=506&&v<606)return 5;if(v>=606&&v<707)return 6;if(v>=707&&v<807)return 7;
+      if(v>=807&&v<908)return 8;if(v>=908&&v<1008)return 9;if(v>=1008&&v<1107)return 10;
+      if(v>=1107&&v<1207)return 11;if(v>=1207||v<106)return 0;return 1;
+    }
+    function getYP(y,m,d){var yr=y;if(m<2||(m==2&&d<4))yr=y-1;return{s:((yr-4)%10+10)%10,b:((yr-4)%12+12)%12};}
+    function getMP(ys,m,d){var b=getMB(m,d);return{s:(WH[ys]+(b-2+12)%12)%10,b:b};}
+    function getDP(y,m,d){var ref=new Date(1900,0,1),t=new Date(y,m-1,d),diff=Math.round((t-ref)/86400000),idx=((10+diff)%60+60)%60;return{s:idx%10,b:idx%12};}
+    function getHP(ds,h){var b;if(h>=23||h<1)b=0;else if(h<3)b=1;else if(h<5)b=2;else if(h<7)b=3;else if(h<9)b=4;else if(h<11)b=5;else if(h<13)b=6;else if(h<15)b=7;else if(h<17)b=8;else if(h<19)b=9;else if(h<21)b=10;else b=11;return{s:(WS[ds]+b)%10,b:b};}
+    function getNY(si,bi){for(var i=0;i<60;i++){if(i%10===si&&i%12===bi)return NY[Math.floor(i/2)];}return'';}
+    function getCG(bi){var l=CG[bi]||[];return l.map(function(it){return{g:TG[it[0]],idx:it[0]};});}
+    function countWX(ps){var c={木:0,火:0,土:0,金:0,水:0};ps.forEach(function(p){c[GW[p.s]]++;c[ZW[p.b]]++;});return c;}
+    function calcLuck(yp,mp,dp,hp,gender){var yg=SYY[yp.s],isF=(yg==1&&gender==1)||(yg==0&&gender==0);var lucks=[];for(var i=0;i<8;i++){var step=isF?i+1:-(i+1);lucks.push({s:((mp.s+step)%10+10)%10,b:((mp.b+step)%12+12)%12,age:(i+1)*10});}return lucks;}
+
+    // ====== 命数解析引擎 ======
+    function generateAnalysis(ps,dp,mp,yp){
+      var ds=dp.s,dsc=TG[ds],dsw=GW[ds];
+      var lines=[];
+
+      // 1. 日主与季节
+      var monthBranch=mp.b;
+      var seasonMap={2:'春',3:'春',4:'春',5:'夏',6:'夏',7:'夏',8:'秋',9:'秋',10:'秋',11:'冬',0:'冬',1:'冬'};
+      var seasonElMap={春:'木',夏:'火',秋:'金',冬:'水'};
+      var season=seasonMap[monthBranch]||'';
+      var seasonEl=seasonElMap[season]||'土';
+      var waxWane={木:{春:'旺',夏:'休',秋:'死',冬:'相'},火:{春:'相',夏:'旺',秋:'囚',冬:'死'},
+       土:{春:'死',夏:'相',秋:'休',冬:'囚'},金:{春:'囚',夏:'死',秋:'旺',冬:'休'},水:{春:'休',夏:'囚',秋:'死',冬:'旺'}};
+      var dmStatus=waxWane[dsw]?waxWane[dsw][season]:'平';
+
+      // 2. 五行统计
+      var wxCount=countWX(ps);
+      var wxSorted=Object.keys(wxCount).sort(function(a,b){return wxCount[b]-wxCount[a];});
+      var maxWx=wxSorted[0],minWx=wxSorted[4];
+      var hasZero=wxCount[minWx]===0;
+
+      // 3. 生成解析文本
+      var s=dsc,dw=dsw;
+      lines.push('<p><span class="label">[日主格局] </span>');
+      lines.push('日主为<b class="highlight">'+s+'</b>，五行属<b>'+dw+'</b>。');
+      lines.push('生于'+season+'季，'+dw+'在'+season+'为<b>'+dmStatus+'</b>。');
+      if(dmStatus=='旺'||dmStatus=='相'){
+        lines.push('得季节生助，'+(dw=='木'?'春':dw=='火'?'夏':dw=='金'?'秋':dw=='水'?'冬':'四季')+'木旺火相，日主得力，体质强健，自我意识较强。');
+      }else if(dmStatus=='休'||dmStatus=='囚'){
+        lines.push('逢季节耗泄，日主偏弱，宜得生扶，内心敏感，善于体察他人。');
+      }else{
+        lines.push('处死地，日主衰弱，需大运流年补益方能舒展。');
+      }
+      lines.push('</p>');
+
+      // 五行平衡
+      lines.push('<p><span class="label">[五行平衡] </span>');
+      var detail=[];
+      for(var k in wxCount){if(wxCount[k]>0)detail.push(k+'('+wxCount[k]+')');}
+      lines.push('命中五行分布: '+detail.join(' ')+'。');
+      if(wxCount[maxWx]>=3){
+        lines.push('<b class="highlight">'+maxWx+'</b>最旺，');
+        if(maxWx==dsw)lines.push('与日主相同，自我意识强，性格执着。');
+        else if(SSG[dsw].我生==maxWx||SSG[dsw].生我==maxWx)lines.push('生助日主，为喜神，主贵人运佳。');
+        else if(SSG[dsw].克我==maxWx)lines.push('克制日主，为忌神，需注意压力与健康。');
+        else lines.push('为日主所克，主财运与掌控力。');
+      }
+      if(hasZero){
+        lines.push('<span class="highlight">缺'+minWx+'</span>，');
+        if(minWx==dsw)lines.push('日主无根，体质偏弱，需大运补益。');
+        else if(SSG[dsw].生我==minWx)lines.push('缺少贵人运，凡事需亲力亲为。');
+        else if(SSG[dsw].我克==minWx)lines.push('财运方面需后天努力。');
+        else if(SSG[dsw].克我==minWx)lines.push('压力较小，但缺乏约束力。');
+        else lines.push('该方面需后天培养。');
+      }
+      lines.push('</p>');
+
+      // 性格分析
+      var xingGe=[];
+      var charDesc={
+        '木':'仁慈温和，有同情心和包容力，积极向上，但有时过于理想化',
+        '火':'热情主动，善于表达，有领导力，但易急躁冲动',
+        '土':'诚信稳重，踏实务实，有耐心和包容力，但有时过于保守',
+        '金':'刚毅果断，原则性强，有决断力和执行力，但有时过于刚硬',
+        '水':'智慧灵活，善于变通，有谋略和适应力，但有时过于善变'
+      };
+      var dmDesc=charDesc[dsw]||'';
+      lines.push('<p><span class="label">[性格特征] </span>');
+      lines.push('日主'+s+'属'+dw+'，'+dmDesc+'。');
+
+      // 看十神
+      var yearSS=getSS(ds,ps[0].s);
+      var monthSS=getSS(ds,ps[1].s);
+      var hourSS=getSS(ds,ps[3].s);
+      if(monthSS=='正官'||monthSS=='七杀')lines.push('月柱见'+monthSS+'，自我约束力强，有责任感，做事有原则。');
+      if(monthSS=='正财'||monthSS=='偏财')lines.push('月柱见'+monthSS+'，重视实际，理财观念好，脚踏实地。');
+      if(monthSS=='正印'||monthSS=='偏印')lines.push('月柱见'+monthSS+'，聪慧好学，喜思考，有文艺气质。');
+      if(monthSS=='食神'||monthSS=='伤官')lines.push('月柱见'+monthSS+'，才思敏捷，善表达，有艺术天赋。');
+      if(yearSS=='正官'||yearSS=='七杀')lines.push('年柱见'+yearSS+'，祖上或有公职之人，家教较严。');
+      if(hourSS=='食神'||hourSS=='伤官')lines.push('时柱见'+hourSS+'，晚运佳，子女聪明有才。');
+      lines.push('</p>');
+
+      // 事业财运
+      lines.push('<p><span class="label">[事业财运] </span>');
+      // 看财星(我克)
+      var caiXing='';var hasCai=false;
+      ps.forEach(function(p){if(getSS(ds,p.s)=='正财'||getSS(ds,p.s)=='偏财')hasCai=true;});
+      var guanXing='';var hasGuan=false;
+      ps.forEach(function(p){if(getSS(ds,p.s)=='正官'||getSS(ds,p.s)=='七杀')hasGuan=true;});
+      if(hasCai)lines.push('命带财星，财运通达，善于理财。');
+      else lines.push('财星不显，财运需后天努力，宜积累实力。');
+      if(hasGuan)lines.push('官星显现，有管理才能，适合稳定职业或公职。');
+      else lines.push('官星不显，自由职业或专业技术方向发展更佳。');
+      if(wxCount['金']>=2)lines.push('金属性强，适合金融、法律、技术类工作。');
+      if(wxCount['水']>=2)lines.push('水属性强，适合贸易、物流、文化传播类工作。');
+      if(wxCount['木']>=2)lines.push('木属性强，适合教育、医疗、环保、文化类工作。');
+      if(wxCount['火']>=2)lines.push('火属性强，适合能源、传媒、餐饮、娱乐类工作。');
+      if(wxCount['土']>=2)lines.push('土属性强，适合房地产、建筑、农业、管理类工作。');
+      lines.push('</p>');
+
+      // 感情婚姻
+      lines.push('<p><span class="label">[感情婚姻] </span>');
+      var dmYinYang=SYY[ds];
+      var spouseGan=ds%2==0?Math.min(ds+1,9):ds-1; // 财星(我克)对应的天干索引
+      // 看日支
+      var dayBranchGan=ps[2].b;
+      var spouseZodiac=SX[dayBranchGan];
+      lines.push('日支为<b>'+DZ[dayBranchGan]+'</b>(生肖'+spouseZodiac+')，为配偶宫。');
+      if(dsw=='木')lines.push('木性仁慈，重视精神交流，婚姻以情投意合为佳。');
+      else if(dsw=='火')lines.push('火性热烈，感情主动直接，但需注意控制脾气。');
+      else if(dsw=='土')lines.push('土性稳重，婚姻稳定踏实，重家庭责任感。');
+      else if(dsw=='金')lines.push('金性刚强，对婚姻要求高，追求品质与完美。');
+      else if(dsw=='水')lines.push('水性善变，感情丰富，需要理解和包容。');
+      lines.push('</p>');
+
+      // 健康提示
+      lines.push('<p><span class="label">[健康提示] </span>');
+      var wxHealth={'木':'肝胆、筋骨','火':'心脏、血液循环','土':'脾胃、消化系统','金':'肺部、呼吸系统','水':'肾脏、泌尿系统'};
+      if(hasZero||wxCount[minWx]<=1){
+        lines.push('命中缺<b>'+minWx+'</b>，注意'+wxHealth[minWx]+'方面的保养。');
+      }else{
+        lines.push('五行较为均衡，身体素质良好。');
+      }
+      if(dmStatus=='死'||dmStatus=='囚')lines.push('日主偏弱，注意劳逸结合，增强体质。');
+      if(wxCount['火']>=3)lines.push('火过旺，注意心脏血压，保持心态平和。');
+      if(wxCount['金']>=3)lines.push('金过旺，注意呼吸道健康，避免过度劳累。');
+      if(wxCount['水']>=3)lines.push('水过旺，注意肾脏调理，避免寒湿。');
+      if(wxCount['木']>=3)lines.push('木过旺，注意肝胆养护，调节情绪。');
+      if(wxCount['土']>=3)lines.push('土过旺，注意脾胃保养，饮食规律。');
+      lines.push('</p>');
+
+      return lines.join('');
+    }
+
+    // ====== 界面 ======
+    var currentMode='solar';
+    function setMode(mode){
+      currentMode=mode;
+      document.querySelectorAll('.switch-btn').forEach(function(b){b.classList.remove('active');});
+      document.querySelector('.switch-btn[data-mode="'+mode+'"]').classList.add('active');
+      document.getElementById('solarInput').style.display=mode=='solar'?'block':'none';
+      document.getElementById('lunarInput').style.display=mode=='lunar'?'block':'none';
+      if(mode=='lunar')updateLunarPreview();
+    }
+    function updateLunarPreview(){
+      var y=parseInt(document.getElementById('lYear').value);
+      var m=parseInt(document.getElementById('lMonth').value);
+      var d=parseInt(document.getElementById('lDay').value);
+      var leap=parseInt(document.getElementById('lLeap').value);
+      if(!y||!m||!d){document.getElementById('lunarResult').textContent='请填完整';return;}
+      var r=lunar2solar(y,m,d,leap==1);
+      if(r){document.getElementById('lunarResult').innerHTML='公历: '+r.cYear+'年'+r.cMonth+'月'+r.cDay+'日';}
+      else{document.getElementById('lunarResult').textContent='转换失败';}
+    }
+    ['lYear','lMonth','lDay','lLeap'].forEach(function(id){document.getElementById(id).addEventListener('change',updateLunarPreview);document.getElementById(id).addEventListener('input',updateLunarPreview);});
+
+    function doCalc(){
+      var y,m,d,h;
+      if(currentMode=='solar'){
+        y=parseInt(document.getElementById('year').value);
+        m=parseInt(document.getElementById('month').value);
+        d=parseInt(document.getElementById('day').value);
+        h=parseInt(document.getElementById('hour').value);
+        if(!y||!m||!d){alert('请填完整');return;}
+        if(y<1900||y>2050){alert('年份1900-2050');return;}
+        if(d<1||d>31){alert('日期1-31');return;}
+      }else{
+        var ly=parseInt(document.getElementById('lYear').value);
+        var lm=parseInt(document.getElementById('lMonth').value);
+        var ld=parseInt(document.getElementById('lDay').value);
+        var lp=parseInt(document.getElementById('lLeap').value);
+        h=parseInt(document.getElementById('lHour').value);
+        if(!ly||!lm||!ld){alert('请填完整');return;}
+        var r=lunar2solar(ly,lm,ld,lp==1);
+        if(!r){alert('农历转换失败');return;}
+        y=r.cYear;m=r.cMonth;d=r.cDay;
+      }
+
+      var yp=getYP(y,m,d),mp=getMP(yp.s,m,d),dp=getDP(y,m,d),hp=getHP(dp.s,h);
+      var ps=[{l:'年柱',s:yp.s,b:yp.b},{l:'月柱',s:mp.s,b:mp.b},{l:'日柱',s:dp.s,b:dp.b},{l:'时柱',s:hp.s,b:hp.b}];
+      var ic={木:'🌳',火:'🔥',土:'⛰',金:'⚔',水:'🌊'};
+      var htm='';
+      ps.forEach(function(p,i){
+        var s=TG[p.s],b=DZ[p.b],sx=SX[p.b],se=GW[p.s],be=ZW[p.b],ny=getNY(p.s,p.b),ss=getSS(dp.s,p.s);
+        htm+='<div class="pc"><div class="pl">'+p.l+(i==2?' (日主)':'')+'</div><div class="ch g'+p.s+'">'+s+b+'</div><div class="el">'+ic[se]+se+' '+ic[be]+be+'</div><div class="zo">'+sx+'</div><div class="ts">'+ss+'</div><div class="ny">'+ny+'</div></div>';
+      });
+      document.getElementById('p4').innerHTML=htm;
+
+      var c=countWX(ps),total=0;for(var k in c)total+=c[k];if(total==0)total=1;
+      var ord=['木','火','土','金','水'],icons={木:'🌳',火:'🔥',土:'⛰',金:'⚔',水:'🌊'},cls={木:'ww',火:'wf',土:'we',金:'wm',水:'wa'};
+      var whtm='';
+      ord.forEach(function(wx){var cnt=c[wx]||0,pct=Math.round(cnt/total*100);whtm+='<div class="wxi '+cls[wx]+'"><span class="wi">'+icons[wx]+'</span><div class="wn">'+wx+'</div><div class="wc">'+cnt+'<span style="font-size:10px;opacity:0.5">/'+total+'</span></div><div class="wb"><div class="wbi" style="width:'+pct+'%"></div></div><div class="wp">'+pct+'%</div></div>';});
+      document.getElementById('wxg').innerHTML=whtm;
+      var ds=ps[2].s,dsc=TG[ds],dsw=GW[ds];
+      var desc={'木':'仁慈宽厚,有恻隐之心,性格向上,积极进取','火':'热情主动,有礼貌,善于表达,但易急躁','土':'诚实守信,稳重踏实,包容力强,有耐心','金':'刚毅果断,有决断力,正义感强,意志坚定','水':'智慧灵活,善于变通,有谋略,适应力强'};
+      document.getElementById('dmi').innerHTML='<div class="dc g'+ds+'">'+dsc+'</div><div class="dd"><div class="dt">日主 '+dsc+' '+ic[dsw]+dsw+'</div><div class="ds">'+(desc[dsw]||'')+'</div></div>';
+
+      var sshtml='<table class="tbl"><tr><th>关系</th><th>年干</th><th>月干</th><th>日干</th><th>时干</th></tr>';
+      sshtml+='<tr><td>天干</td>';ps.forEach(function(p){sshtml+='<td class="g'+p.s+'" style="font-weight:700">'+TG[p.s]+'</td>';});
+      sshtml+='</tr><tr><td>十神</td>';ps.forEach(function(p,i){sshtml+='<td>'+(i==2?'<b>日主</b>':getSS(dp.s,p.s))+'</td>';});
+      sshtml+='</tr><tr><td>五行</td>';ps.forEach(function(p){sshtml+='<td>'+GW[p.s]+'</td>';});
+      sshtml+='</tr></table>';
+      document.getElementById('tenGods').innerHTML=sshtml;
+
+      // 命数解析
+      document.getElementById('analysisText').innerHTML=generateAnalysis(ps,dp,mp,yp);
+
+      var lbs=['年','月','日','时'],chtm='';
+      ps.forEach(function(p,i){var cg=getCG(p.b),ss=cg.map(function(c){return'<span class="g'+c.idx+'" style="font-weight:700">'+c.g+'</span>';}).join(' ');chtm+='<div class="cgi"><div class="cl">'+lbs[i]+'柱 '+DZ[p.b]+'</div><div class="cs">'+(ss||'—')+'</div></div>';});
+      document.getElementById('cgg').innerHTML=chtm;
+
+      var lucks=calcLuck(yp,mp,dp,hp,1),lhtm='';
+      lucks.forEach(function(l){lhtm+='<div class="luck-item"><div class="li-age">'+(l.age-9)+'~'+l.age+'岁</div><div class="li-gan g'+l.s+'">'+TG[l.s]+DZ[l.b]+'</div><div class="li-wx">'+ic[GW[l.s]]+GW[l.s]+ZW[l.b]+'</div></div>';});
+      document.getElementById('luckGrid').innerHTML=lhtm;
+      document.getElementById('luckInfo').innerHTML='大运从月柱'+(TG[mp.s]+DZ[mp.b])+'起运，阳男阴女顺排，阴男阳女逆排，每十年一运';
+
+      document.getElementById('res').classList.add('show');
+      document.getElementById('res').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  </script>
+</body>
+</html>

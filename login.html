@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>登录 | zhaosotsu.com</title>
+  <link rel="icon" href="/gemini-svg.svg" type="image/svg+xml">
+
+  <script>
+    /* 跟随全站主题 */
+    try {
+      var t = localStorage.getItem('theme') || localStorage.getItem('color-theme')
+           || localStorage.getItem('darkMode') || localStorage.getItem('blog_theme');
+      if (t === 'light') document.documentElement.classList.remove('dark');
+      else if (t === 'dark') document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+
+  <style>
+    :root{
+      --bg:#f5f6f8; --card:rgba(255,255,255,.86); --line:#e6e8ec;
+      --txt:#111827; --dim:#6b7280; --input:#f9fafb;
+      --g1:rgba(59,130,246,.13); --g2:rgba(139,92,246,.10);
+      --shadow:0 24px 60px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.04);
+    }
+    html.dark{
+      --bg:#09090b; --card:rgba(21,21,23,.78); --line:#26262a;
+      --txt:#f2f2f3; --dim:#8b8b93; --input:#1b1b1e;
+      --g1:rgba(59,130,246,.18); --g2:rgba(139,92,246,.12);
+      --shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+
+    *{ box-sizing:border-box; }
+    .hidden{ display:none !important; }
+
+    body{
+      margin:0; min-height:100vh;
+      display:flex; align-items:center; justify-content:center; padding:24px;
+      font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Meiryo,system-ui,sans-serif;
+      background:var(--bg); color:var(--txt);
+      -webkit-font-smoothing:antialiased;
+      transition:background .3s, color .3s;
+      overflow-x:hidden;
+    }
+
+    /* ===== 背景：两团光斑 + 细点阵 ===== */
+    .lg-bg{
+      position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+      background:
+        radial-gradient(560px 380px at 16% 10%, var(--g1), transparent 62%),
+        radial-gradient(620px 420px at 86% 84%, var(--g2), transparent 65%);
+    }
+    .lg-bg::after{
+      content:""; position:absolute; inset:0;
+      background-image:radial-gradient(currentColor 1px, transparent 1px);
+      background-size:26px 26px; color:var(--line); opacity:.55;
+      -webkit-mask-image:radial-gradient(circle at 50% 40%, #000 8%, transparent 70%);
+      mask-image:radial-gradient(circle at 50% 40%, #000 8%, transparent 70%);
+    }
+
+    /* ===== 关闭 ===== */
+    .lg-x{
+      position:fixed; top:18px; right:18px; z-index:10;
+      width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+      border-radius:12px; color:var(--dim); text-decoration:none;
+      border:1px solid transparent; transition:all .18s;
+    }
+    .lg-x:hover{ color:var(--txt); background:var(--input); border-color:var(--line); }
+    .lg-x svg{ width:16px; height:16px; }
+
+    /* ===== 卡片 ===== */
+    .lg-card{
+      width:100%; max-width:402px;
+      background:var(--card);
+      backdrop-filter:blur(22px) saturate(160%);
+      -webkit-backdrop-filter:blur(22px) saturate(160%);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:32px 30px 26px;
+      box-shadow:var(--shadow);
+      animation:cardIn .5s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(16px) scale(.98); } to{ opacity:1; transform:none; } }
+
+    /* ===== 品牌 ===== */
+    .lg-brand{
+      display:inline-flex; align-items:center; gap:9px;
+      font-size:15px; font-weight:700; letter-spacing:.12em;
+      color:var(--txt); text-decoration:none; margin-bottom:26px;
+    }
+    .lg-dot{
+      width:7px; height:7px; border-radius:50%; background:#3b82f6;
+      box-shadow:0 0 0 4px rgba(59,130,246,.16);
+    }
+
+    /* ===== 问候 ===== */
+    .lg-hi-jp{
+      font-size:10.5px; font-family:ui-monospace,monospace;
+      letter-spacing:.22em; color:var(--dim); margin-bottom:7px;
+    }
+    .lg-hi-cn{ font-size:24px; font-weight:800; margin:0 0 22px; letter-spacing:-.01em; }
+    .lg-sub{ font-size:12.5px; color:var(--dim); margin:0 0 24px; line-height:1.6; }
+
+    /* ===== 滑动 Tab ===== */
+    .lg-tabs{
+      position:relative; display:grid; grid-template-columns:1fr 1fr;
+      background:var(--input); border:1px solid var(--line);
+      border-radius:12px; padding:3px; margin-bottom:20px;
+    }
+    .lg-ink{
+      position:absolute; top:3px; left:3px;
+      width:calc(50% - 3px); height:calc(100% - 6px);
+      background:linear-gradient(135deg,#3b82f6,#2563eb);
+      border-radius:9px; box-shadow:0 2px 10px rgba(59,130,246,.38);
+      will-change:transform;
+      transform:translate3d(0,0,0);
+      transition:transform .38s cubic-bezier(.22,1,.36,1);
+    }
+    .lg-tabs[data-m="signup"] .lg-ink{ transform:translate3d(100%,0,0); }
+    .lg-tab{
+      position:relative; z-index:1; border:0; background:none;
+      font-size:13px; font-weight:600; color:var(--dim);
+      padding:9px 0; border-radius:9px; cursor:pointer;
+      font-family:inherit; transition:color .24s;
+    }
+    .lg-tab.on{ color:#fff; }
+
+    /* ===== 输入框 ===== */
+    .lg-field{
+      position:relative; display:flex; align-items:center;
+      background:var(--input); border:1px solid var(--line);
+      border-radius:12px; margin-bottom:11px;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .lg-field:focus-within{
+      border-color:#3b82f6;
+      box-shadow:0 0 0 4px rgba(59,130,246,.13);
+    }
+    .lg-field .lg-ico{
+      width:15px; height:15px; margin-left:14px;
+      flex-shrink:0; color:var(--dim); transition:color .2s;
+    }
+    .lg-field:focus-within .lg-ico{ color:#3b82f6; }
+    .lg-field input{
+      flex:1; min-width:0; border:0; background:none; outline:0;
+      padding:13px 14px; font-size:14px; color:var(--txt);
+      font-family:inherit;
+    }
+    .lg-field input::placeholder{ color:var(--dim); }
+
+    .lg-eye{
+      border:0; background:none; cursor:pointer; color:var(--dim);
+      padding:0 14px; align-self:stretch; display:flex; align-items:center;
+      transition:color .18s;
+    }
+    .lg-eye:hover{ color:var(--txt); }
+    .lg-eye svg{ width:16px; height:16px; }
+    .lg-eye .lg-eye-off{ display:none; }
+    .lg-eye.on .lg-eye-on{ display:none; }
+    .lg-eye.on .lg-eye-off{ display:block; }
+
+    /* ===== 提示 ===== */
+    .lg-msg{
+      font-size:12px; min-height:17px; margin:3px 2px 11px;
+      line-height:1.5; transition:color .2s;
+    }
+
+    /* ===== 主按钮 ===== */
+    .lg-submit{
+      width:100%; border:0; cursor:pointer;
+      border-radius:12px; padding:13px;
+      font-size:14px; font-weight:700; font-family:inherit; color:#fff;
+      background:linear-gradient(135deg,#3b82f6,#2563eb);
+      box-shadow:0 4px 16px rgba(59,130,246,.32);
+      transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s, opacity .2s;
+    }
+    .lg-submit:hover{ transform:translateY(-1px); box-shadow:0 9px 24px rgba(59,130,246,.42); }
+    .lg-submit:active{ transform:scale(.985); }
+    .lg-submit:disabled{ opacity:.6; cursor:not-allowed; transform:none; }
+    .lg-sp{
+      display:none; width:14px; height:14px; margin-right:8px;
+      border:2px solid rgba(255,255,255,.32); border-top-color:#fff;
+      border-radius:50%; vertical-align:-2px;
+      animation:lgSpin .7s linear infinite;
+    }
+    .lg-submit.loading .lg-sp{ display:inline-block; }
+    @keyframes lgSpin{ to{ transform:rotate(360deg); } }
+
+    /* ===== 或 ===== */
+    .lg-or{ display:flex; align-items:center; gap:12px; margin:20px 0; }
+    .lg-or span{ flex:1; height:1px; background:var(--line); }
+    .lg-or b{
+      font-size:10px; font-family:ui-monospace,monospace;
+      color:var(--dim); font-weight:400;
+    }
+
+    /* ===== GitHub ===== */
+    .lg-gh{
+      display:flex; align-items:center; justify-content:center; gap:9px;
+      width:100%; padding:12px; border-radius:12px;
+      border:1px solid var(--line); background:transparent;
+      color:var(--txt); font-size:13px; font-weight:600; text-decoration:none;
+      transition:background .18s, border-color .18s, transform .18s;
+    }
+    .lg-gh:hover{ background:var(--input); border-color:#3b82f6; transform:translateY(-1px); }
+    .lg-gh svg{ width:15px; height:15px; }
+
+    /* ===== 底部 ===== */
+    .lg-note{
+      font-size:11px; color:var(--dim); text-align:center;
+      margin:22px 0 0; line-height:1.6;
+    }
+    .lg-note a{ color:#3b82f6; text-decoration:none; }
+    .lg-note a:hover{ text-decoration:underline; text-underline-offset:2px; }
+
+    /* ===== 忘记密码 / 返回登录 ===== */
+    .lg-forgot, .lg-back{
+      display:block; width:100%; margin-top:12px; border:0; background:none;
+      font-family:inherit; font-size:12px; color:var(--dim);
+      text-align:center; cursor:pointer; transition:color .18s;
+    }
+    .lg-forgot:hover, .lg-back:hover{ color:#3b82f6; }
+
+    /* ===== 恢复码展示（注册成功 / 重置成功）===== */
+    .lg-done-p{ font-size:12.5px; color:var(--dim); line-height:1.75; margin:0 0 14px; }
+    .lg-done-p b{ color:var(--txt); }
+    .lg-code{
+      font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;
+      font-size:19px; font-weight:700; letter-spacing:.12em; text-align:center;
+      color:var(--txt); background:var(--input);
+      border:1px dashed var(--line); border-radius:12px;
+      padding:15px 12px; margin:0 0 10px; word-break:break-all;
+      user-select:all; -webkit-user-select:all; cursor:text;
+    }
+    .lg-copy{
+      display:block; width:100%; padding:11px; border-radius:12px;
+      border:1px solid var(--line); background:transparent; color:var(--txt);
+      font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+      transition:background .18s, border-color .18s, color .18s;
+    }
+    .lg-copy:hover{ background:var(--input); border-color:#3b82f6; }
+    .lg-copy.ok{ border-color:#10b981; color:#10b981; }
+    #lg-done .lg-submit{ margin-top:12px; }
+
+    /* ===== 抖动 ===== */
+    @keyframes lgShake{
+      0%,100%{ transform:translateX(0); }
+      20%{ transform:translateX(-7px); }
+      40%{ transform:translateX(7px); }
+      60%{ transform:translateX(-5px); }
+      80%{ transform:translateX(5px); }
+    }
+    .lg-shake{ animation:lgShake .42s cubic-bezier(.36,.07,.19,.97); border-color:#ef4444 !important; }
+
+    @media (max-width:420px){
+      .lg-card{ padding:28px 22px 22px; border-radius:20px; }
+      .lg-hi-cn{ font-size:21px; }
+      .lg-x{ top:10px; right:10px; }
+    }
+    /* 切换模式时，内容淡入上滑 */
+    @keyframes lgSwap{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+    .lg-swap{ animation:lgSwap .32s cubic-bezier(.22,1,.36,1) both; }
+  </style>
+</head>
+
+<body>
+  <div class="lg-bg"></div>
+
+  <a href="/" class="lg-x" aria-label="返回首页">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+  </a>
+
+  <main class="lg-card">
+    <a href="/" class="lg-brand"><span class="lg-dot"></span>zhaosotsu.com</a>
+
+    <h1 class="lg-hi-cn" id="lg-title">登录</h1>
+
+    <div class="lg-tabs" data-m="signin">
+      <span class="lg-ink"></span>
+      <button type="button" class="lg-tab on" data-m="signin">登录</button>
+      <button type="button" class="lg-tab" data-m="signup">注册</button>
+    </div>
+
+    <form id="lg-form" novalidate>
+      <label class="lg-field">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <input id="lg-user" type="text" placeholder="用户名或邮箱" autocomplete="username" spellcheck="false">
+      </label>
+
+      <label class="lg-field hidden" id="lg-nick-wrap">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+        <input id="lg-nick" type="text" maxlength="20" placeholder="昵称（可选，默认同用户名）" spellcheck="false">
+      </label>
+
+      <label class="lg-field">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input id="lg-pass" type="password" placeholder="密码" autocomplete="current-password">
+        <button type="button" class="lg-eye" id="lg-eye" aria-label="显示密码" tabindex="-1">
+          <svg class="lg-eye-on" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M2.5 12C3.8 7.9 7.6 5 12 5s8.2 2.9 9.5 7c-1.3 4.1-5.1 7-9.5 7s-8.2-2.9-9.5-7z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="lg-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c4.4 0 8.2 2.9 9.5 7a10.4 10.4 0 0 1-2.3 3.6M6.6 6.7A10.4 10.4 0 0 0 2.5 12c1.3 4.1 5.1 7 9.5 7 1.4 0 2.7-.3 3.9-.8"/>
+            <path d="M3 3l18 18"/>
+          </svg>
+        </button>
+      </label>
+
+      <p id="lg-msg" class="lg-msg"></p>
+
+      <button id="lg-submit" type="submit" class="lg-submit">
+        <span class="lg-sp"></span><span class="lg-submit-txt">登录</span>
+      </button>
+    </form>
+
+    <button type="button" class="lg-forgot" id="lg-forgot">忘记密码？用恢复码重置</button>
+
+    <div class="lg-or"><span></span><b>或</b><span></span></div>
+
+    <a id="lg-github" href="/api/auth?action=login" class="lg-gh">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      用 GitHub 登录
+    </a>
+
+    <!-- ===== 忘记密码：用恢复码重置（#lg-forgot 打开）===== -->
+    <form id="lg-reset" class="hidden" novalidate>
+      <label class="lg-field">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <input id="lg-ruser" type="text" placeholder="用户名或邮箱" autocomplete="username" spellcheck="false">
+      </label>
+
+      <label class="lg-field">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="8" cy="15" r="4"/><path d="M10.9 12.1 21 2"/><path d="M17.2 5.8 20 8.6"/>
+        </svg>
+        <input id="lg-rcode" type="text" placeholder="恢复码（XXXX-XXXX-XXXX）" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label class="lg-field">
+        <svg class="lg-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input id="lg-rpass" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+        <button type="button" class="lg-eye" id="lg-rpass-eye" aria-label="显示密码" tabindex="-1">
+          <svg class="lg-eye-on" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M2.5 12C3.8 7.9 7.6 5 12 5s8.2 2.9 9.5 7c-1.3 4.1-5.1 7-9.5 7s-8.2-2.9-9.5-7z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="lg-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c4.4 0 8.2 2.9 9.5 7a10.4 10.4 0 0 1-2.3 3.6M6.6 6.7A10.4 10.4 0 0 0 2.5 12c1.3 4.1 5.1 7 9.5 7 1.4 0 2.7-.3 3.9-.8"/>
+            <path d="M3 3l18 18"/>
+          </svg>
+        </button>
+      </label>
+
+      <p id="lg-rmsg" class="lg-msg"></p>
+
+      <button id="lg-rsubmit" type="submit" class="lg-submit">
+        <span class="lg-sp"></span><span class="lg-submit-txt">重置密码</span>
+      </button>
+      <button type="button" class="lg-back" id="lg-back">← 返回登录</button>
+    </form>
+
+    <!-- ===== 恢复码展示（注册成功 / 重置成功）===== -->
+    <section id="lg-done" class="hidden">
+      <p class="lg-done-p" id="lg-done-p"></p>
+      <div class="lg-code" id="lg-code"></div>
+      <button type="button" class="lg-copy" id="lg-copy">复制恢复码</button>
+      <button type="button" class="lg-submit" id="lg-done-go">
+        <span class="lg-submit-txt">我已保存，进入</span>
+      </button>
+    </section>
+
+    <p class="lg-note">
+      登录即代表同意 <a href="/rules.html" target="_blank" rel="noopener">《用户守则》</a>
+    </p>
+  </main>
+
+  <script src="/assets/js/login.js"></script>
+</body>
+</html>

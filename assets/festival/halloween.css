@@ -1,0 +1,195 @@
+/* ===== 万圣节主题 halloween =====
+   全部规则挂在 html.fest-on 下面。
+   访客点「×」→ 移除 html.fest-on → 所有装饰和布局改动一起归零。
+   ★ 关闭记忆存在 localStorage['fest-off:halloween']，键名由 _middleware.js 的
+     head 内联脚本决定，两边必须一致（否则点完 × 刷新又回来）。
+*/
+
+/* ---------- ① 顶部紫黑横幅（CSS 画底，不闪） ---------- */
+html.fest-on body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; height: 34px;
+  z-index: 9999; pointer-events: none;
+  background: linear-gradient(90deg,
+    #12061F 0%, #3B0764 20%, #5B21B6 48%, #3B0764 76%, #12061F 100%);
+  box-shadow: 0 2px 18px rgba(76,29,149,.55);
+}
+
+html.fest-on #hw-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 34px;
+  z-index: 9999;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 0 40px 0 10px;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: #FFE0B2;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .06em;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+               "Hiragino Kaku Gothic ProN", "Yu Gothic", "Microsoft YaHei", sans-serif;
+  text-shadow: 0 0 12px rgba(249,115,22,.45), 0 1px 3px rgba(0,0,0,.35);
+  user-select: none; -webkit-user-select: none;
+}
+html.fest-on #hw-bar .hw-bar-t { white-space: nowrap; }
+html.fest-on #hw-bar .hw-bar-jp {
+  font-size: 11.5px; font-weight: 600; letter-spacing: .1em;
+  color: rgba(255,214,160,.82);
+  white-space: nowrap;
+}
+html.fest-on #hw-bar .hw-bar-sub {
+  font-size: 10.5px; font-weight: 500;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .14em;
+  color: rgba(196,181,253,.8);
+  white-space: nowrap;
+}
+
+/* 横幅两侧的小南瓜 */
+html.fest-on #hw-bar .hw-pk {
+  display: inline-flex; flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(249,115,22,.45));
+  transform-origin: 50% 100%;
+  animation: hwBob 4.2s ease-in-out infinite;
+}
+html.fest-on #hw-bar .hw-pk.rev { animation-delay: -2.1s; }
+html.fest-on #hw-bar .hw-pk svg { display: block; height: 19px; width: 19px; }
+@keyframes hwBob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-2px) rotate(4deg); }
+}
+
+/* 关闭按钮 */
+html.fest-on #hw-bar .hw-x {
+  position: absolute; right: 8px; top: 50%;
+  transform: translateY(-50%);
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px;
+  background: rgba(255,255,255,.1);
+  color: rgba(255,214,160,.75);
+  font-size: 14px; line-height: 1; cursor: pointer;
+  pointer-events: auto;
+  font-family: inherit;
+  transition: background .18s, color .18s;
+}
+html.fest-on #hw-bar .hw-x:hover { background: rgba(255,255,255,.22); color: #fff; }
+html.fest-on #hw-bar .hw-x:active { transform: translateY(-50%) scale(.9); }
+
+/* 把页头和内容往下推 */
+html.fest-on body { padding-top: 34px !important; }
+html.fest-on header.fixed { top: 34px !important; }
+
+/* ---------- ② 页头偏紫 ---------- */
+html.fest-on header.fixed {
+  background-color: rgba(249,245,255,.88) !important;
+  border-bottom-color: rgba(124,58,237,.18) !important;
+}
+html.fest-on.dark header.fixed { background-color: rgba(20,10,34,.92) !important; }
+
+/* ---------- ③ logo 换装（首页 logo 是 div、其余页是 a，两种都盖住） ---------- */
+html.fest-on header a[href="/"] span[class~="bg-blue-500"],
+html.fest-on header div.text-xl span[class~="bg-blue-500"] {
+  background-color: #F97316 !important;
+  box-shadow: 0 0 0 3px rgba(249,115,22,.2) !important;
+}
+html.fest-on #hw-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 5px; flex-shrink: 0;
+  animation: hwGlow 3.8s ease-in-out infinite;
+}
+html.fest-on #hw-mark svg { width: .8em; height: .8em; display: block; }
+@keyframes hwGlow {
+  0%, 100% { opacity: .78; transform: scale(.94) rotate(-5deg); }
+  50%      { opacity: 1;   transform: scale(1.06) rotate(5deg); }
+}
+
+/* ---------- ④ 全站蓝 → 万圣紫（正文链接 / 按钮 / 边框） ---------- */
+html.fest-on [class~="text-blue-500"]    { color: #7C3AED !important; }
+html.fest-on [class~="text-blue-600"]    { color: #6D28D9 !important; }
+html.fest-on [class~="text-blue-700"]    { color: #5B21B6 !important; }
+html.fest-on [class~="bg-blue-50"]       { background-color: rgba(124,58,237,.08) !important; }
+html.fest-on [class~="bg-blue-100"]      { background-color: rgba(124,58,237,.14) !important; }
+html.fest-on [class~="bg-blue-500"]      { background-color: #7C3AED !important; }
+html.fest-on [class~="bg-blue-600"]      { background-color: #6D28D9 !important; }
+html.fest-on [class~="border-blue-200"]  { border-color: rgba(124,58,237,.24) !important; }
+html.fest-on [class~="border-blue-300"]  { border-color: rgba(124,58,237,.34) !important; }
+html.fest-on [class~="border-blue-500"]  { border-color: #7C3AED !important; }
+
+html.fest-on.dark [class~="text-blue-400"] { color: #C4B5FD !important; }
+html.fest-on.dark [class~="bg-blue-400"]   { background-color: #A78BFA !important; }
+
+html.fest-on [class*="hover:bg-blue-500"]:hover     { background-color: #7C3AED !important; }
+html.fest-on [class*="hover:text-blue-500"]:hover   { color: #7C3AED !important; }
+html.fest-on [class*="hover:text-blue-600"]:hover   { color: #6D28D9 !important; }
+html.fest-on [class*="hover:border-blue-500"]:hover { border-color: #7C3AED !important; }
+html.fest-on [class*="focus:border-blue-500"]:focus { border-color: #7C3AED !important;
+                                                      box-shadow: 0 0 0 2px rgba(124,58,237,.22) !important; }
+html.fest-on [class*="focus:ring-blue-500"]:focus   { --tw-ring-color: rgba(124,58,237,.35) !important; }
+
+/* ---------- ⑤ 横幅下面的紫橙流动线 ---------- */
+html.fest-on body::after {
+  content: '';
+  position: fixed; top: 34px; left: 0; right: 0; height: 3px;
+  z-index: 9998; pointer-events: none;
+  background: linear-gradient(90deg,
+    #7C3AED 0%, #A855F7 16%, #F97316 38%, #FBBF24 50%,
+    #F97316 62%, #A855F7 84%, #7C3AED 100%);
+  background-size: 220% 100%;
+  animation: hwFlow 11s linear infinite;
+  box-shadow: 0 0 16px rgba(124,58,237,.45), 0 0 40px rgba(249,115,22,.22);
+}
+@keyframes hwFlow { from { background-position: 0% 0 } to { background-position: 220% 0 } }
+
+/* ---------- ⑥ 飘落的蝙蝠 / 小南瓜 ---------- */
+html.fest-on #hw-dust {
+  position: fixed; inset: 0; z-index: 9997;
+  pointer-events: none; overflow: hidden;
+}
+html.fest-on .hw-p {
+  position: absolute; top: -48px;
+  will-change: transform, opacity;
+  animation: hwFall linear infinite;
+}
+html.fest-on .hw-p.bat { color: #C4B5FD; }
+html.fest-on .hw-p svg { display: block; width: 100%; height: 100%; }
+html.fest-on .hw-p.bat svg { animation: hwFlap 1.1s ease-in-out infinite; }
+@keyframes hwFlap {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(.7); }
+}
+@keyframes hwFall {
+  0%   { transform: translate3d(0, -50px, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: var(--o, .5); }
+  86%  { opacity: var(--o, .5); }
+  100% { transform: translate3d(var(--dx, 30px), 104vh, 0) rotate(var(--rot, 240deg)); opacity: 0; }
+}
+
+/* ---------- 页脚上方的紫橙细线 ---------- */
+html.fest-on .hw-rule {
+  max-width: 896px; margin: 0 auto; height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%, rgba(124,58,237,.32) 18%,
+    rgba(249,115,22,.55) 50%, rgba(124,58,237,.32) 82%, transparent 100%);
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 640px) {
+  html.fest-on body::before,
+  html.fest-on #hw-bar { height: 30px; }
+  html.fest-on #hw-bar { font-size: 11px; gap: 6px; padding-right: 34px; }
+  html.fest-on #hw-bar .hw-bar-jp { font-size: 10px; }
+  html.fest-on #hw-bar .hw-bar-sub { display: none; }
+  html.fest-on #hw-bar .hw-pk.rev { display: none; }
+  html.fest-on #hw-bar .hw-pk svg { height: 15px; width: 15px; }
+  html.fest-on body { padding-top: 30px !important; }
+  html.fest-on header.fixed { top: 30px !important; }
+  html.fest-on body::after { top: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.fest-on body::after,
+  html.fest-on #hw-mark,
+  html.fest-on #hw-bar .hw-pk,
+  html.fest-on .hw-p,
+  html.fest-on .hw-p.bat svg { animation: none !important; }
+  html.fest-on #hw-dust { display: none; }
+}

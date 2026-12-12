@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CSV → XLSX | zhaosotsu.com</title>
+<link rel="icon" href="./gemini-svg.svg" type="image/svg+xml">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { fontFamily: { sans: ['"Segoe UI"','Roboto','"Helvetica Neue"','Arial','sans-serif'] } } }
+  };
+</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  /* ===== 模板基础 ===== */
+  html { scroll-behavior: smooth; }
+
+  /* 细滚动条（模板样式） */
+  .custom-scrollbar { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  .dark .custom-scrollbar { scrollbar-color: #444 transparent; }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #444; }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #555; }
+
+  /* ===== JS 依赖的显示切换类（务必保留） ===== */
+  .paste-area { display: none; }
+  .paste-area.show { display: block; }
+  .file-info { display: none; }
+  .file-info.show { display: flex; }
+  .table-wrapper { display: none; }
+  .table-wrapper.show { display: block; }
+
+  /* ===== 状态条（JS 用 className = 'status show ' + type 控制） ===== */
+  .status { display: none; padding: 12px 16px; border-radius: 8px; margin: 12px 0; font-size: 14px;
+            border: 1px solid; border-left-width: 4px; background: #fff; border-color: #e2e8f0; }
+  .status.show { display: block; }
+  .status.success { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #22c55e; color: #15803d; }
+  .dark .status.success { background: rgba(34,197,94,.08); border-color: rgba(34,197,94,.25); border-left-color: #22c55e; color: #4ade80; }
+  .status.error { background: #fef2f2; border-color: #fecaca; border-left-color: #ef4444; color: #b91c1c; }
+  .dark .status.error { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.25); border-left-color: #ef4444; color: #f87171; }
+
+  /* ===== 表格预览（JS 生成 innerHTML，需自定义样式 + 暗色适配） ===== */
+  #tableContainer table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #tableContainer th { background: #1e293b; color: #cbd5e1; padding: 10px 12px; text-align: left; font-weight: 600;
+                       white-space: nowrap; position: sticky; top: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                       font-size: 11px; letter-spacing: .05em; }
+  #tableContainer td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; max-width: 300px; word-break: break-word; color: #334155; }
+  .dark #tableContainer td { color: #cbd5e1; border-bottom-color: #1f2937; }
+  #tableContainer tr:nth-child(even) { background: #f8fafc; }
+  .dark #tableContainer tr:nth-child(even) { background: #17171f; }
+
+  /* ===== 上传输入框移到视野外（功能依赖，勿删） ===== */
+  #fileInput { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; z-index: -1; }
+</style>
+</head>
+
+<body class="bg-gray-50 dark:bg-[#0b0b12] text-gray-800 dark:text-gray-200 antialiased min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white transition-colors duration-300">
+
+  <!-- ===== Header（模板风格） ===== -->
+  <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0b0b12]/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="https://zhaosotsu.com" target="_blank" rel="noopener" class="text-lg font-bold tracking-widest flex items-center gap-2 text-gray-900 dark:text-gray-100 hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+        <span class="w-2 h-2 bg-cyan-500 rounded-full"></span>zhaosotsu
+      </a>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-[10px] font-mono text-gray-400 dark:text-gray-500">CSV → XLSX · 浏览器端转换</span>
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-[#1e1e1e] hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors text-xs font-semibold text-gray-600 dark:text-gray-300" title="テーマ切替">
+          <span class="dark:hidden">ライト</span>
+          <span class="hidden dark:inline">ダーク</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 pt-20 pb-16 flex-grow space-y-5">
+
+    <!-- 主卡片 -->
+    <section class="rounded-2xl bg-white dark:bg-[#14141c] border border-gray-200 dark:border-gray-800 shadow-sm p-5 sm:p-6">
+      <div class="text-center mb-5">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white tracking-wide">CSV <span class="text-cyan-500">→</span> XLSX</h1>
+        <p class="text-[11px] font-mono text-gray-400 dark:text-gray-500 mt-1">上传 CSV，转 Excel，直接打印</p>
+      </div>
+
+      <!-- 上传区 -->
+      <label for="fileInput" class="block border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-10 sm:p-12 text-center bg-gray-50 dark:bg-[#0f0f16] cursor-pointer transition-all duration-300 hover:border-cyan-500 hover:bg-cyan-50/40 dark:hover:bg-cyan-500/5 active:scale-[.99] -webkit-tap-highlight-color:transparent user-select-none">
+        <div class="text-5xl mb-3 pointer-events-none">📂</div>
+        <p class="text-gray-600 dark:text-gray-300 text-base font-medium pointer-events-none"><strong class="font-bold">点击此处选择 CSV 文件</strong></p>
+        <p class="text-gray-400 dark:text-gray-600 text-xs mt-2 pointer-events-none">选择 .csv 文件 · 纯浏览器处理</p>
+      </label>
+      <input type="file" id="fileInput">
+
+      <!-- 粘贴切换 -->
+      <div class="text-center mt-4">
+        <span onclick="togglePaste()" class="text-cyan-600 dark:text-cyan-400 text-[13px] cursor-pointer underline underline-offset-4 hover:text-cyan-500">或者点此粘贴 CSV 文本</span>
+      </div>
+      <div class="paste-area mt-3" id="pasteArea">
+        <div class="text-center text-gray-400 dark:text-gray-600 text-[13px] mb-2">把 CSV 内容粘贴到下面，然后点"解析"</div>
+        <textarea id="pasteText" placeholder="把 CSV 文本粘贴到这里..." class="w-full h-32 border border-gray-300 dark:border-gray-700 rounded-lg p-3 text-[13px] font-mono text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-[#0f0f16] resize-y focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 placeholder:text-gray-400 dark:placeholder:text-gray-600"></textarea>
+        <div class="text-center mt-2">
+          <button class="px-5 py-2 rounded-lg border-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500 hover:text-white transition-colors text-[13px] font-semibold active:scale-95" onclick="parsePaste()">解析粘贴内容</button>
+        </div>
+      </div>
+
+      <!-- 编码选择 -->
+      <div class="flex items-center justify-center gap-2 mt-4 text-sm text-gray-600 dark:text-gray-400">
+        <label for="encoding" class="text-gray-600 dark:text-gray-400">编码：</label>
+        <select id="encoding" class="px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#0f0f16] text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:border-cyan-500 cursor-pointer">
+          <option value="UTF-8">UTF-8</option>
+          <option value="GBK">GBK</option>
+        </select>
+        <span class="text-gray-400 dark:text-gray-600 text-xs">（乱码就切换）</span>
+      </div>
+
+      <!-- 文件信息 -->
+      <div class="file-info mt-4 px-4 py-3 rounded-lg border border-green-200 dark:border-green-900/30 bg-green-50 dark:bg-green-900/10 text-green-800 dark:text-green-300 border-l-4 border-l-green-500 text-sm items-center justify-between gap-2.5" id="fileInfo">
+        <span>📄 <strong id="fileName">-</strong>
+          <span class="badge px-2 py-0.5 rounded-full bg-green-500 text-white text-[10px] font-mono" id="fileSize">-</span>
+          <span class="ml-2.5 text-green-700 dark:text-green-400/80">共 <strong id="rowCount">0</strong> 行</span>
+        </span>
+        <button onclick="resetAll()" class="px-3.5 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-[13px] font-semibold transition-colors active:scale-95 w-auto">✕ 清除</button>
+      </div>
+
+      <!-- 状态 -->
+      <div class="status" id="status"></div>
+
+      <!-- 工具栏 -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mt-3 justify-center">
+        <button class="w-full sm:w-auto px-7 py-3 rounded-xl bg-green-500 hover:bg-green-400 active:scale-95 transition-all text-white text-[15px] font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100" id="btnDownload" disabled onclick="downloadXLSX()">⬇️ 下载 XLSX</button>
+        <button class="w-full sm:w-auto px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition-all text-white text-[15px] font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100" id="btnPrint" disabled onclick="printTable()">🖨️ 打印</button>
+      </div>
+    </section>
+
+    <!-- 表格预览卡 -->
+    <section class="rounded-2xl bg-white dark:bg-[#14141c] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden table-wrapper" id="tableWrapper">
+      <div class="px-4 py-3 bg-gray-50 dark:bg-[#0f0f16] border-b border-gray-200 dark:border-gray-800 font-semibold text-gray-600 dark:text-gray-300 flex justify-between items-center text-sm">
+        <span>📋 预览</span>
+        <span class="font-normal text-[13px] text-gray-400 dark:text-gray-500" id="previewInfo"></span>
+      </div>
+      <div id="tableContainer" class="custom-scrollbar max-h-[480px] overflow-y-auto overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="bg-white dark:bg-[#14141c] border-t border-gray-200 dark:border-gray-800 transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-6 py-6 text-center">
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 tracking-wider">&copy; 2022 - 2026 ZHAOSOTSU. ALL RIGHTS RESERVED.</p>
+      <p class="text-[10px] font-mono text-gray-400 dark:text-gray-600 mt-1">纯浏览器运行，文件不上传服务器 🛡️</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ========== 主题切换（模板风格，纯增强，不影响原有功能） ========== */
+    (function () {
+      var saved = localStorage.getItem('csv2xlsx-theme');
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        var dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('csv2xlsx-theme', dark ? 'dark' : 'light');
+      });
+    })();
+
+    /* ========== 以下为原有逻辑，全部保留 ========== */
+    var currentData = [], currentHeaders = [], currentFileName = '';
+    var fileInput = document.getElementById('fileInput');
+
+    fileInput.addEventListener('change', function(e) {
+        if (this.files && this.files.length > 0) {
+            handleFile(this.files[0]);
+        }
+    });
+
+    document.getElementById('encoding').addEventListener('change', function() {
+        if (fileInput.files && fileInput.files[0]) {
+            handleFile(fileInput.files[0]);
+        }
+    });
+
+    function togglePaste() {
+        var pa = document.getElementById('pasteArea');
+        if (pa.classList.contains('show')) {
+            pa.classList.remove('show');
+        } else {
+            pa.classList.add('show');
+        }
+    }
+
+    function parsePaste() {
+        var text = document.getElementById('pasteText').value;
+        if (!text.trim()) {
+            showStatus('请先粘贴 CSV 内容', 'error');
+            return;
+        }
+        currentFileName = '粘贴的数据.csv';
+        document.getElementById('fileName').textContent = currentFileName;
+        document.getElementById('fileSize').textContent = '---';
+        parseCSV(text);
+    }
+
+    function showStatus(msg, type) {
+        var s = document.getElementById('status');
+        s.textContent = msg;
+        s.className = 'status show ' + type;
+    }
+
+    function resetAll() {
+        currentData = [];
+        currentHeaders = [];
+        currentFileName = '';
+        fileInput.value = '';
+        document.getElementById('fileInfo').classList.remove('show');
+        document.getElementById('tableWrapper').classList.remove('show');
+        document.getElementById('tableContainer').innerHTML = '';
+        document.getElementById('btnDownload').disabled = true;
+        document.getElementById('btnPrint').disabled = true;
+        document.getElementById('status').className = 'status';
+    }
+
+    function handleFile(file) {
+        if (!file.name.toLowerCase().endsWith('.csv')) {
+            showStatus('请选择 .csv 文件（当前选了：' + file.name + '）', 'error');
+            fileInput.value = '';
+            return;
+        }
+        currentFileName = file.name;
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+        var encoding = document.getElementById('encoding').value;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var content = e.target.result;
+            if (encoding === 'GBK') {
+                try { content = new TextDecoder('gbk').decode(content); } catch(e) {}
+            }
+            parseCSV(content);
+        };
+        if (encoding === 'GBK') {
+            reader.readAsArrayBuffer(file);
+        } else {
+            reader.readAsText(file, encoding);
+        }
+    }
+
+    function parseCSV(content) {
+        try {
+            var wb = XLSX.read(content, { type: 'string', raw: true });
+            var data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            var cleaned = [];
+            for (var i = 0; i < data.length; i++) {
+                var row = data[i];
+                var hasContent = false;
+                for (var j = 0; j < row.length; j++) {
+                    if (row[j].toString().trim() !== '') { hasContent = true; break; }
+                }
+                if (hasContent) cleaned.push(row);
+            }
+            if (cleaned.length === 0) {
+                showStatus('文件为空或无法解析', 'error');
+                return;
+            }
+            currentHeaders = [];
+            for (var i = 0; i < cleaned[0].length; i++) {
+                currentHeaders.push(cleaned[0][i].toString().trim());
+            }
+            currentData = [];
+            for (var r = 1; r < cleaned.length; r++) {
+                var row = [];
+                for (var c = 0; c < currentHeaders.length; c++) {
+                    row.push((cleaned[r][c] || '').toString().trim());
+                }
+                currentData.push(row);
+            }
+            document.getElementById('fileInfo').classList.add('show');
+            document.getElementById('rowCount').textContent = currentData.length;
+            renderTable();
+            document.getElementById('btnDownload').disabled = false;
+            document.getElementById('btnPrint').disabled = false;
+            showStatus('成功解析 ' + currentData.length + ' 行数据！', 'success');
+        } catch(e) {
+            showStatus('解析失败：' + e.message, 'error');
+        }
+    }
+
+    function renderTable() {
+        if (currentHeaders.length === 0) return;
+        var html = '<table><thead><tr>';
+        for (var i = 0; i < currentHeaders.length; i++) {
+            html += '<th>' + esc(currentHeaders[i]) + '</th>';
+        }
+        html += '</tr></thead><tbody>';
+        var max = currentData.length;
+        if (max > 500) max = 500;
+        for (var r = 0; r < max; r++) {
+            html += '<tr>';
+            for (var c = 0; c < currentData[r].length; c++) {
+                html += '<td>' + esc(currentData[r][c]) + '</td>';
+            }
+            html += '</tr>';
+        }
+        if (currentData.length > 500) {
+            html += '<tr><td colspan="' + currentHeaders.length + '" style="text-align:center;color:#999;padding:16px;">仅显示前500行</td></tr>';
+        }
+        html += '</tbody></table>';
+        document.getElementById('tableContainer').innerHTML = html;
+        document.getElementById('tableWrapper').classList.add('show');
+        document.getElementById('previewInfo').textContent = currentHeaders.length + ' 列 x ' + currentData.length + ' 行';
+    }
+
+    function esc(s) {
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function downloadXLSX() {
+        if (currentHeaders.length === 0) return;
+        var wsData = [currentHeaders.slice()];
+        for (var i = 0; i < currentData.length; i++) {
+            wsData.push(currentData[i].slice());
+        }
+        var ws = XLSX.utils.aoa_to_sheet(wsData);
+        var colWidths = [];
+        for (var c = 0; c < currentHeaders.length; c++) {
+            var ml = currentHeaders[c].length;
+            for (var r = 0; r < currentData.length; r++) {
+                if (currentData[r][c] && currentData[r][c].length > ml) {
+                    ml = currentData[r][c].length;
+                    if (ml > 40) ml = 40;
+                }
+            }
+            colWidths.push({ wch: ml + 2 });
+            if (colWidths[c].wch < 10) colWidths[c].wch = 10;
+        }
+        ws['!cols'] = colWidths;
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+        XLSX.writeFile(wb, currentFileName.replace(/\.csv$/i, '') + '_converted.xlsx');
+        showStatus('下载成功', 'success');
+    }
+
+    function printTable() {
+        if (currentHeaders.length === 0) return;
+
+        var colMaxLens = [];
+        for (var c = 0; c < currentHeaders.length; c++) {
+            var ml = currentHeaders[c].length;
+            for (var r = 0; r < currentData.length; r++) {
+                if (currentData[r][c] && currentData[r][c].length > ml) {
+                    ml = currentData[r][c].length;
+                    if (ml > 60) ml = 60;
+                }
+            }
+            colMaxLens.push(ml);
+        }
+        var totalLen = 0;
+        for (var i = 0; i < colMaxLens.length; i++) { totalLen += colMaxLens[i]; }
+        var colPcts = [];
+        for (var i = 0; i < colMaxLens.length; i++) {
+            var pct = Math.round(colMaxLens[i] / totalLen * 100);
+            if (pct < 8) pct = 8;
+            colPcts.push(pct);
+        }
+
+        var h = '';
+        h += '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + esc(currentFileName) + '</title><style>';
+        h += '*{margin:0;padding:0;box-sizing:border-box;}';
+        h += 'body{font-family:"\u5b8b\u4f53","SimSun",serif;padding:12px;}';
+        h += '.title{text-align:center;font-size:18px;font-weight:700;color:#555;margin-bottom:6px;}';
+        h += '.sub{text-align:center;font-size:12px;color:#999;margin-bottom:14px;}';
+        h += 'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}';
+        h += 'th{background:#e0e0e0;color:#333;padding:8px 6px;text-align:left;font-weight:700;border:1px solid #bbb;word-break:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact;}';
+        h += 'td{padding:5px 6px;border:1px solid #ccc;word-break:break-word;line-height:1.5;}';
+        h += 'tr:nth-child(even) td{background:#f7f7f7;-webkit-print-color-adjust:exact;print-color-adjust:exact;}';
+        h += '.ftime{text-align:center;color:#aaa;font-size:10px;margin-top:12px;}';
+        for (var i = 0; i < colPcts.length; i++) {
+            h += '.col' + i + '{width:' + colPcts[i] + '%;}';
+        }
+        h += '@page{size:landscape;margin:8mm 10mm;}';
+        h += '@media print{body{padding:0;}}';
+        h += '</style></head><body>';
+        h += '<div class="title">' + esc(currentFileName) + '</div>';
+        h += '<div class="sub">共 ' + currentData.length + ' 行数据</div>';
+        h += '<table><thead><tr>';
+        for (var i = 0; i < currentHeaders.length; i++) {
+            h += '<th class="col' + i + '">' + esc(currentHeaders[i]) + '</th>';
+        }
+        h += '</tr></thead><tbody>';
+        for (var r = 0; r < currentData.length; r++) {
+            h += '<tr>';
+            for (var c = 0; c < currentData[r].length; c++) {
+                h += '<td class="col' + c + '">' + esc(currentData[r][c]) + '</td>';
+            }
+            h += '</tr>';
+        }
+        h += '</tbody></table>';
+        h += '<div class="ftime">打印时间：' + new Date().toLocaleString() + '</div>';
+        h += '</body></html>';
+
+        var w = window.open('', '_blank');
+        if (w) {
+            w.document.write(h);
+            w.document.close();
+            w.focus();
+            setTimeout(function() { w.print(); }, 600);
+        } else {
+            showStatus('浏览器阻止了弹出窗口，请允许弹出窗口', 'error');
+        }
+    }
+  </script>
+</body>
+</html>
